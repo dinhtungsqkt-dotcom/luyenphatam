@@ -1,0 +1,2474 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luyện Phát Âm Tiếng Việt — Nhận Diện & Đối Chiếu Âm Cuối</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          keyframes: {
+            pulseRing: {
+              '0%': { transform: 'scale(0.95)', boxShadow: '0 0 0 0 rgba(239, 68, 68, 0.55)' },
+              '70%': { transform: 'scale(1.03)', boxShadow: '0 0 0 14px rgba(239, 68, 68, 0)' },
+              '100%': { transform: 'scale(0.95)', boxShadow: '0 0 0 0 rgba(239, 68, 68, 0)' },
+            },
+          },
+          animation: {
+            pulseRing: 'pulseRing 1.6s infinite',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/50 to-indigo-50/60 text-slate-800 antialiased">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Đầu trang -->
+    <header class="mb-6 sm:mb-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white/90 border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-2.5">
+            <span>Luyện phản xạ lưỡi &amp; vần cuối tiếng Việt</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            Luyện Phát Âm Tiếng Việt (Speech-to-Text)
+          </h1>
+          <p class="mt-1.5 text-sm sm:text-base text-slate-600 max-w-2xl">
+            Luyện tập qua 3 cấp độ từ <span class="font-semibold text-slate-800">cặp âm đối lập</span>,
+            <span class="font-semibold text-slate-800">cụm từ &amp; câu ngắn</span> đến
+            <span class="font-semibold text-slate-800">đọc đoạn văn chấm điểm từng từ</span>, đồng thời tự thêm bộ từ luyện riêng.
+          </p>
+        </div>
+
+        <!-- Thống kê nhanh -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+          <div class="bg-slate-50 border border-slate-200/70 rounded-xl px-3.5 py-2.5 text-center">
+            <div id="statTotal" class="text-lg sm:text-xl font-bold text-slate-900">0</div>
+            <div class="text-[11px] font-medium text-slate-500">Lượt đọc</div>
+          </div>
+          <div class="bg-emerald-50/80 border border-emerald-200/70 rounded-xl px-3.5 py-2.5 text-center">
+            <div id="statCorrect" class="text-lg sm:text-xl font-bold text-emerald-700">0</div>
+            <div class="text-[11px] font-medium text-emerald-700/80">Đạt chuẩn</div>
+          </div>
+          <div class="bg-indigo-50/80 border border-indigo-200/70 rounded-xl px-3.5 py-2.5 text-center">
+            <div id="statAccuracy" class="text-lg sm:text-xl font-bold text-indigo-700">0%</div>
+            <div class="text-[11px] font-medium text-indigo-700/80">Điểm TB</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Thông báo hỗ trợ trình duyệt / cảnh báo -->
+    <div id="supportBanner" class="hidden mb-6 rounded-2xl border p-4 sm:p-5 text-sm shadow-sm" role="alert"></div>
+
+    <!-- Thanh chọn 3 mức độ luyện tập -->
+    <nav aria-label="Mức độ luyện tập" class="mb-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button
+          id="tabLevel1"
+          type="button"
+          data-level="1"
+          class="level-tab text-left rounded-2xl border-2 border-indigo-600 bg-indigo-600 text-white p-4 shadow-xs transition cursor-pointer"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider opacity-90">Mức độ 1</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/20">Cơ bản</span>
+          </div>
+          <div class="mt-1 text-base font-extrabold">Cặp âm đối lập</div>
+          <div class="mt-0.5 text-xs opacity-90">Tách bạch ăn/anh, Đìn/Đình, cách/cắt &amp; cặp tự thêm</div>
+        </button>
+
+        <button
+          id="tabLevel2"
+          type="button"
+          data-level="2"
+          class="level-tab text-left rounded-2xl border-2 border-slate-200 bg-white/95 hover:border-indigo-300 text-slate-800 p-4 shadow-xs transition cursor-pointer"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Mức độ 2</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Trung cấp</span>
+          </div>
+          <div class="mt-1 text-base font-extrabold text-slate-900">Cụm từ &amp; Câu ngắn</div>
+          <div class="mt-0.5 text-xs text-slate-500">Chuyển đổi nhanh các vần dễ ngọng trong ngữ cảnh</div>
+        </button>
+
+        <button
+          id="tabLevel3"
+          type="button"
+          data-level="3"
+          class="level-tab text-left rounded-2xl border-2 border-slate-200 bg-white/95 hover:border-indigo-300 text-slate-800 p-4 shadow-xs transition cursor-pointer"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Mức độ 3</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Chấm điểm từng từ</span>
+          </div>
+          <div class="mt-1 text-base font-extrabold text-slate-900">Đoạn văn phản xạ</div>
+          <div class="mt-0.5 text-xs text-slate-500">Tô màu đúng/sai trực tiếp &amp; chấm riêng nhóm âm khó</div>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Khu vực nội dung chính -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Cột trái: Chọn nội dung theo mức độ + Quản lý nội dung tự tạo + Mẹo đặt lưỡi -->
+      <section class="lg:col-span-5 space-y-6">
+        <!-- Thẻ 1: Danh sách nội dung luyện tập theo mức độ -->
+        <div class="glass-card border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h2 id="leftCardHeading" class="text-base sm:text-lg font-bold text-slate-900">1. Chọn cặp âm luyện tập</h2>
+            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">vi-VN</span>
+          </div>
+
+          <!-- Giao diện Mức 1: Cặp âm đối lập -->
+          <div id="level1Controls">
+            <div class="mb-4">
+              <label for="pairSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                Danh sách cặp âm (mặc định &amp; tự tạo)
+              </label>
+              <div class="flex gap-2">
+                <select
+                  id="pairSelect"
+                  class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                ></select>
+                <button
+                  id="deleteCurrentPairBtn"
+                  type="button"
+                  class="hidden shrink-0 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold px-3 py-2.5 transition cursor-pointer"
+                  title="Xóa cặp từ tự tạo này"
+                >
+                  Xóa cặp
+                </button>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Chọn từ mục tiêu trong cặp
+                </span>
+                <span id="activePairBadge" class="text-xs font-medium text-indigo-600"></span>
+              </div>
+              <div id="quickTargetButtons" class="grid grid-cols-2 gap-2.5"></div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100">
+              <label for="customTargetInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                Kiểm tra nhanh một từ bất kỳ
+              </label>
+              <div class="flex gap-2">
+                <input
+                  id="customTargetInput"
+                  type="text"
+                  placeholder="Ví dụ: ăn, anh, Đìn, Đình, cách, cắt..."
+                  class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+                <button
+                  id="applyCustomTargetBtn"
+                  type="button"
+                  class="shrink-0 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-sm font-semibold px-4 py-2.5 transition cursor-pointer"
+                >
+                  Áp dụng
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Giao diện Mức 2: Cụm từ & Câu ngắn -->
+          <div id="level2Controls" class="hidden space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Chọn cụm từ / câu ngắn luyện phản xạ
+              </span>
+              <span id="phraseCountBadge" class="text-xs font-medium text-indigo-600"></span>
+            </div>
+            <div id="phraseListContainer" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Giao diện Mức 3: Đoạn văn phản xạ -->
+          <div id="level3Controls" class="hidden space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Chọn đoạn văn luyện đọc &amp; chấm điểm
+              </span>
+              <span id="paragraphCountBadge" class="text-xs font-medium text-indigo-600"></span>
+            </div>
+            <div id="paragraphListContainer" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Thẻ 2: Quản lý nội dung tự tạo (lưu localStorage) -->
+        <div class="glass-card border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Tự thêm nội dung luyện tập</h3>
+              <p class="text-xs text-slate-500">Lưu tự động trên trình duyệt (localStorage)</p>
+            </div>
+            <button
+              id="toggleCustomDrawerBtn"
+              type="button"
+              class="rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold px-3 py-1.5 transition cursor-pointer"
+            >
+              + Thêm mới
+            </button>
+          </div>
+
+          <div id="customCreatorPanel" class="hidden pt-3 border-t border-slate-100 space-y-3">
+            <!-- Chọn loại nội dung muốn thêm -->
+            <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+              <button
+                type="button"
+                data-custom-type="pair"
+                class="custom-type-btn rounded-lg bg-white text-indigo-700 shadow-2xs py-1.5 px-2 transition cursor-pointer"
+              >
+                Cặp từ
+              </button>
+              <button
+                type="button"
+                data-custom-type="phrase"
+                class="custom-type-btn rounded-lg text-slate-600 hover:text-slate-900 py-1.5 px-2 transition cursor-pointer"
+              >
+                Cụm / Câu
+              </button>
+              <button
+                type="button"
+                data-custom-type="paragraph"
+                class="custom-type-btn rounded-lg text-slate-600 hover:text-slate-900 py-1.5 px-2 transition cursor-pointer"
+              >
+                Đoạn văn
+              </button>
+            </div>
+
+            <!-- Form thêm Cặp từ đối lập -->
+            <form id="addPairForm" class="space-y-2.5">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="newWordA" class="block text-[11px] font-semibold text-slate-600 mb-1">Từ A (vd: săn)</label>
+                  <input
+                    id="newWordA"
+                    type="text"
+                    placeholder="Từ A..."
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label for="newWordB" class="block text-[11px] font-semibold text-slate-600 mb-1">Từ B (vd: xanh)</label>
+                  <input
+                    id="newWordB"
+                    type="text"
+                    placeholder="Từ B..."
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+              <div>
+                <label for="newPairGuide" class="block text-[11px] font-semibold text-slate-600 mb-1">
+                  Gợi ý vị trí đầu lưỡi / khẩu hình (tùy chọn)
+                </label>
+                <input
+                  id="newPairGuide"
+                  type="text"
+                  placeholder="Ví dụ: Từ A chạm đầu lưỡi chân răng trên; Từ B hạ đầu lưỡi..."
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                class="w-full rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 px-4 transition cursor-pointer"
+              >
+                Lưu cặp từ đối lập
+              </button>
+            </form>
+
+            <!-- Form thêm Cụm từ / Câu ngắn -->
+            <form id="addPhraseForm" class="hidden space-y-2.5">
+              <div>
+                <label for="newPhraseText" class="block text-[11px] font-semibold text-slate-600 mb-1">
+                  Cụm từ hoặc câu ngắn luyện tập
+                </label>
+                <input
+                  id="newPhraseText"
+                  type="text"
+                  placeholder="Ví dụ: Anh ấy ăn nhanh bát canh nóng."
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label for="newPhraseNote" class="block text-[11px] font-semibold text-slate-600 mb-1">
+                  Ghi chú trọng tâm (tùy chọn)
+                </label>
+                <input
+                  id="newPhraseNote"
+                  type="text"
+                  placeholder="Ví dụ: Tập tách rõ anh - ăn - nhanh - canh"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                class="w-full rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 px-4 transition cursor-pointer"
+              >
+                Lưu cụm từ / câu ngắn
+              </button>
+            </form>
+
+            <!-- Form thêm Đoạn văn -->
+            <form id="addParagraphForm" class="hidden space-y-2.5">
+              <div>
+                <label for="newParagraphTitle" class="block text-[11px] font-semibold text-slate-600 mb-1">
+                  Tiêu đề đoạn văn
+                </label>
+                <input
+                  id="newParagraphTitle"
+                  type="text"
+                  placeholder="Ví dụ: Buổi sáng ở đình làng"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label for="newParagraphContent" class="block text-[11px] font-semibold text-slate-600 mb-1">
+                  Nội dung đoạn văn (hệ thống sẽ tự đánh dấu các vần dễ ngọng)
+                </label>
+                <textarea
+                  id="newParagraphContent"
+                  rows="3"
+                  placeholder="Nhập đoạn văn tiếng Việt bạn muốn luyện đọc và chấm điểm..."
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                ></textarea>
+              </div>
+              <button
+                type="submit"
+                class="w-full rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 px-4 transition cursor-pointer"
+              >
+                Lưu đoạn văn luyện tập
+              </button>
+            </form>
+
+            <div id="customFeedbackMsg" class="text-xs font-medium text-emerald-700 min-h-[1rem]"></div>
+          </div>
+        </div>
+
+        <!-- Thẻ 3: Nhắc vị trí đặt đầu lưỡi & Phát âm mẫu (TTS) -->
+        <div class="glass-card border border-indigo-200/80 rounded-2xl p-5 sm:p-6 shadow-sm bg-gradient-to-br from-white to-indigo-50/40">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+            <div class="min-w-0 flex-1">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">
+                Mẹo đặt lưỡi &amp; Nghe phát âm mẫu
+              </span>
+              <h3 id="tongueGuideTitle" class="text-base sm:text-lg font-bold text-slate-900 mt-0.5"></h3>
+            </div>
+
+            <!-- Chọn tốc độ 0.75x / 1.0x + Nút nghe mẫu -->
+            <div class="flex items-center gap-1.5 shrink-0">
+              <div class="inline-flex rounded-xl border border-indigo-200 bg-white p-0.5 text-xs font-bold">
+                <button
+                  type="button"
+                  data-tts-rate="0.75"
+                  class="tts-rate-btn rounded-lg px-2 py-1 text-slate-600 hover:text-indigo-700 transition cursor-pointer"
+                  title="Tốc độ chậm 0.75x để nghe rõ vần cuối"
+                >
+                  0.75x
+                </button>
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Tự thêm nội dung luyện tập</h3>
+              <p class="text-xs text-slate-500">Lưu tự động trên trình duyệt (localStorage)</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                id="resetDefaultsBtn"
+                type="button"
+                class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold px-2.5 py-1.5 transition cursor-pointer"
+                title="Khôi phục bộ từ, câu và đoạn văn mặc định"
+              >
+                Khôi phục mặc định
+              </button>
+              <button
+                id="toggleCustomDrawerBtn"
+                type="button"
+                class="rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold px-3 py-1.5 transition cursor-pointer"
+              >
+                + Thêm mới
+              </button>
+            </div>
+          </div>
+
+          <p id="tongueGuideTip" class="text-sm leading-relaxed text-slate-700 bg-white/90 border border-indigo-100 rounded-xl p-3.5"></p>
+          <div id="machBreakdownBox" class="hidden mt-3 rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs sm:text-sm text-amber-950 space-y-1.5">
+            <div class="font-bold text-amber-900">Phân tích 3 giai đoạn cho từ "mạch" (tránh nhầm sang "mặt"):</div>
+            <div><span class="font-semibold">1. Mở môi (m-):</span> Khép nhẹ hai môi rồi mở ra tự nhiên, tránh mím chặt làm âm bị đè hoặc khép vội.</div>
+            <div><span class="font-semibold">2. Mở ngang nguyên âm (-a-):</span> Mở miệng thoáng, hơi bè ngang như sắp mỉm cười nhẹ; kéo dài nhẹ chữ "a" (kiểu m-a-ạch) để lưỡi không bật vội lên trên.</div>
+            <div><span class="font-semibold">3. Đầu lưỡi giữ dưới / thân lưỡi nâng nhẹ + dấu nặng:</span> Đầu lưỡi giữ ở phía dưới (sau răng cửa dưới, tuyệt đối không đẩy chạm chân răng trên), phần giữa/thân lưỡi nâng nhẹ về ngạc cứng, khép thanh nặng dứt khoát.</div>
+            <div class="pt-1 border-t border-amber-200/80 text-xs text-amber-900">
+              <span class="font-semibold">Lưu ý tách lưỡi khỏi cằm:</span> Hạ cằm ở mức vừa phải để không kéo sàn miệng đi xuống theo; kiểm tra sau khi đọc: đầu lưỡi ở hàm dưới là đúng <em>mạch</em>, chạm chân răng trên là lệch sang <em>mặt</em>.
+            </div>
+          </div>
+          <p id="ttsStatusText" class="mt-2.5 text-xs text-slate-500 min-h-[1rem]"></p>
+        </div>
+      </section>
+
+      <!-- Cột phải: Ghi âm & Đối chiếu trực tiếp (tự động thích ứng theo Mức 1/2 hoặc Mức 3) -->
+      <section class="lg:col-span-7 space-y-6">
+        <div class="glass-card border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+            <div>
+              <h2 id="rightCardHeading" class="text-base sm:text-lg font-bold text-slate-900">2. Ghi âm &amp; đối chiếu trực tiếp</h2>
+              <p id="rightCardSubheading" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Bấm nút ghi âm, đọc rõ nội dung mục tiêu rồi xem kết quả đối chiếu.
+              </p>
+            </div>
+            <div id="micStatusBadge" class="inline-flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+              <span id="micDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span id="micStatusLabel">Sẵn sàng</span>
+            </div>
+          </div>
+
+          <!-- Nút điều khiển ghi âm -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
+            <button
+              id="toggleRecordBtn"
+              type="button"
+              class="flex-1 inline-flex items-center justify-center gap-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm sm:text-base px-5 py-3.5 shadow-sm transition cursor-pointer"
+            >
+              <svg id="micIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+              </svg>
+              <span id="recordBtnText">Bắt đầu nói / Ghi âm</span>
+            </button>
+
+            <button
+              id="clearResultBtn"
+              type="button"
+              class="inline-flex items-center justify-center rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm px-4 py-3.5 transition cursor-pointer"
+            >
+              Làm mới kết quả
+            </button>
+          </div>
+
+          <!-- CHẾ ĐỘ MỨC 1 & MỨC 2: Từ mục tiêu vs Hệ thống nghe được -->
+          <div id="wordPhraseComparisonView">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+              <!-- Ô Nội dung mục tiêu -->
+              <div class="rounded-2xl border-2 border-indigo-200 bg-indigo-50/40 p-4 sm:p-5 flex flex-col justify-between min-h-[160px]">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span id="targetBoxLabel" class="text-xs font-bold uppercase tracking-wider text-indigo-700">Từ mục tiêu</span>
+                  <span class="text-[11px] font-medium text-indigo-600 bg-indigo-100/80 px-2 py-0.5 rounded-md">Cần đọc</span>
+                </div>
+                <div id="targetDisplay" class="text-2xl sm:text-3xl font-extrabold text-slate-900 break-words my-2 leading-snug">
+                  anh
+                </div>
+                <div id="targetSubInfo" class="text-xs text-slate-600">
+                  Vần gợi ý: <span class="font-semibold">-anh</span>
+                </div>
+              </div>
+
+              <!-- Ô Hệ thống nghe được -->
+              <div id="heardBox" class="rounded-2xl border-2 border-slate-200 bg-slate-50/80 p-4 sm:p-5 flex flex-col justify-between min-h-[160px] transition-colors">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span id="heardLabel" class="text-xs font-bold uppercase tracking-wider text-slate-600">Hệ thống nghe được</span>
+                  <span id="verdictBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">
+                    Chưa có dữ liệu
+                  </span>
+                </div>
+                <div>
+                  <div id="finalTranscriptDisplay" class="text-2xl sm:text-3xl font-extrabold text-slate-900 break-words leading-snug">
+                    —
+                  </div>
+                  <div id="interimTranscriptDisplay" class="mt-1 text-xs sm:text-sm italic text-slate-500 min-h-[1.25rem]"></div>
+                </div>
+                <div id="comparisonFeedback" class="mt-2 text-xs sm:text-sm font-medium text-slate-600">
+                  Nhấn ghi âm hoặc thử nhập mô phỏng bên dưới.
+                </div>
+              </div>
+            </div>
+
+            <!-- Danh sách phương án thay thế (alternatives) -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 sm:p-4 mb-5">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Phương án thay thế từ trình duyệt (Alternatives)
+                </span>
+                <span id="altCountBadge" class="text-xs font-medium text-slate-500">0 phương án</span>
+              </div>
+              <div id="alternativesList" class="flex flex-wrap gap-2 text-xs text-slate-500">
+                <span>Chưa có phương án thay thế nào được trả về.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CHẾ ĐỘ MỨC 3: Đọc đoạn văn & Chấm điểm từng từ -->
+          <div id="paragraphScoringView" class="hidden space-y-5 mb-5">
+            <!-- Bảng điểm tổng hợp 2 chỉ số -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-3.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Độ chính xác tổng thể</div>
+                <div id="paraOverallScore" class="mt-1 text-2xl sm:text-3xl font-extrabold text-indigo-900">—</div>
+                <div id="paraOverallDetail" class="text-xs text-indigo-700/80 mt-0.5">Chưa chấm điểm</div>
+              </div>
+
+              <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Nhóm âm dễ ngọng</div>
+                <div id="paraTargetRhymeScore" class="mt-1 text-2xl sm:text-3xl font-extrabold text-amber-900">—</div>
+                <div id="paraTargetRhymeDetail" class="text-xs text-amber-800/80 mt-0.5">ăn/anh, in/inh, ach/ăt</div>
+              </div>
+
+              <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Đánh giá chung</div>
+                <div id="paraGradeBadge" class="mt-1.5 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">
+                  Chờ đọc đoạn văn
+                </div>
+                <div id="paraWordCountInfo" class="text-xs text-slate-500 mt-1">0 từ mục tiêu</div>
+              </div>
+            </div>
+
+            <!-- Khung hiển thị đoạn văn gốc & tô màu từng từ sau khi chấm -->
+            <div class="rounded-2xl border-2 border-indigo-200 bg-white p-4 sm:p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Đoạn văn luyện đọc</span>
+                  <h3 id="paraDisplayTitle" class="text-base font-bold text-slate-900"></h3>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-medium">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100/80 text-amber-900 border-b-2 border-amber-500">
+                    Từ chứa vần dễ ngọng
+                  </span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                    Đọc đúng
+                  </span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-100 text-rose-800">
+                    Đọc sai / thiếu
+                  </span>
+                </div>
+              </div>
+
+              <!-- Văn bản từng token có tô màu trực tiếp -->
+              <div id="paragraphAlignedDisplay" class="text-lg sm:text-xl leading-relaxed text-slate-800 font-medium"></div>
+
+              <!-- Dòng đang nghe tạm thời khi người dùng đang đọc -->
+              <div id="paraInterimLine" class="mt-3 text-xs sm:text-sm italic text-indigo-600 min-h-[1.25rem]"></div>
+            </div>
+
+            <!-- Văn bản máy nghe được & Danh sách lỗi chi tiết từng từ -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 sm:p-4">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Nội dung hệ thống nghe được
+                </div>
+                <p id="paraHeardRawText" class="text-sm text-slate-700 leading-relaxed min-h-[3rem]">
+                  Chưa có bản ghi âm. Bấm nút ghi âm phía trên và đọc liền mạch cả đoạn văn.
+                </p>
+              </div>
+
+              <div class="rounded-xl border border-rose-200/80 bg-rose-50/40 p-3.5 sm:p-4">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-xs font-bold uppercase tracking-wider text-rose-700">
+                    Chi tiết từ sai / lệch âm
+                  </span>
+                  <span id="paraErrorCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">
+                    0 lỗi
+                  </span>
+                </div>
+                <div id="paraErrorList" class="space-y-1.5 text-xs sm:text-sm text-slate-700 max-h-36 overflow-y-auto">
+                  <p class="text-slate-500">Các từ đọc sai hoặc nhầm vần sẽ được liệt kê tại đây (ví dụ: 'đình' → nghe thành 'đìn').</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ô nhập tay thử nghiệm / mô phỏng khi không có mic hoặc muốn kiểm tra nhanh -->
+          <div class="pt-4 border-t border-slate-100">
+            <label for="simulatedInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+              Thử nghiệm / Mô phỏng khi không bật được mic
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                id="simulatedInput"
+                type="text"
+                placeholder="Nhập từ, câu hoặc đoạn văn giả lập hệ thống nghe được..."
+                class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+              <button
+                id="simulateCheckBtn"
+                type="button"
+                class="shrink-0 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-semibold px-4 py-2.5 transition cursor-pointer"
+              >
+                Đối chiếu / Chấm thử
+              </button>
+            </div>
+            <p class="mt-1.5 text-xs text-slate-500">
+              Mẹo: Khi dùng microphone thực tế, hãy mở trang qua <span class="font-medium text-slate-700">HTTPS</span> hoặc <span class="font-medium text-slate-700">localhost</span> và cấp quyền truy cập micro cho trình duyệt.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Nhật ký luyện tập (Session History) -->
+    <section class="mt-6 glass-card border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">3. Nhật ký chấm điểm phiên hiện tại</h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Lưu kết quả cả 3 mức độ (cặp từ, cụm câu, đoạn văn) để theo dõi tiến bộ trong buổi tập.
+          </p>
+        </div>
+        <button
+          id="clearHistoryBtn"
+          type="button"
+          class="self-start sm:self-auto inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold px-3.5 py-2 transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span>Xóa lịch sử</span>
+        </button>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200/80">
+        <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+          <thead class="bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="py-3 px-4">Mức độ</th>
+              <th class="py-3 px-4">Nội dung mục tiêu</th>
+              <th class="py-3 px-4">Nghe được / Ghi chú</th>
+              <th class="py-3 px-4">Điểm / Kết quả</th>
+              <th class="py-3 px-4">Thời gian</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody" class="divide-y divide-slate-100 bg-white">
+            <tr id="emptyHistoryRow">
+              <td colspan="5" class="py-8 px-4 text-center text-sm text-slate-400">
+                Chưa có lượt luyện tập nào trong phiên này. Hãy bắt đầu nói hoặc đối chiếu thử!
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Hướng dẫn đưa ứng dụng lên web -->
+    <section class="mt-6 glass-card border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-sm">
+      <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-2">4. Hướng dẫn lưu &amp; đưa ứng dụng lên web</h2>
+      <p class="text-xs sm:text-sm text-slate-600 mb-3">
+        Toàn bộ ứng dụng nằm gọn trong một tệp <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 font-semibold">index.html</code> độc lập, không cần cài đặt máy chủ phức tạp. Để dùng microphone (<code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800">vi-VN</code>) ổn định nhất, hãy mở qua <span class="font-semibold text-slate-800">HTTPS</span> hoặc <span class="font-semibold text-slate-800">localhost</span>:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+        <div class="rounded-xl border border-slate-200/80 bg-white/90 p-3.5">
+          <div class="font-bold text-slate-900 mb-1">Chạy trực tiếp / Localhost</div>
+          <p class="text-slate-600 leading-relaxed">Lưu mã thành tệp <code class="font-semibold">index.html</code> và mở bằng Chrome/Edge. Nếu trình duyệt hạn chế mic trên <code class="font-semibold">file://</code>, hãy chạy máy chủ cục bộ nhanh (ví dụ <code class="font-semibold">npx serve</code> hoặc <code class="font-semibold">python -m http.server</code>).</p>
+        </div>
+        <div class="rounded-xl border border-slate-200/80 bg-white/90 p-3.5">
+          <div class="font-bold text-slate-900 mb-1">GitHub Pages</div>
+          <p class="text-slate-600 leading-relaxed">Tạo repository mới trên GitHub, tải lên tệp <code class="font-semibold">index.html</code> vào nhánh chính, sau đó vào <strong>Settings → Pages</strong> và chọn xuất bản từ nhánh chính để có đường dẫn HTTPS miễn phí.</p>
+        </div>
+        <div class="rounded-xl border border-slate-200/80 bg-white/90 p-3.5">
+          <div class="font-bold text-slate-900 mb-1">Netlify Drop hoặc Vercel</div>
+          <p class="text-slate-600 leading-relaxed">Đặt tệp vào một thư mục chứa <code class="font-semibold">index.html</code> rồi kéo thả trực tiếp vào <strong>Netlify Drop</strong> hoặc triển khai qua <strong>Vercel</strong> để nhận ngay liên kết web chạy trên cả điện thoại lẫn máy tính.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /**
+     * Khóa lưu trữ nội dung tự tạo trong localStorage.
+     */
+    const STORAGE_KEYS = {
+      CUSTOM_PAIRS: 'vn_pronunciation_custom_pairs_v2',
+      CUSTOM_PHRASES: 'vn_pronunciation_custom_phrases_v2',
+      CUSTOM_PARAGRAPHS: 'vn_pronunciation_custom_paragraphs_v2',
+    };
+
+    /**
+     * Dữ liệu mặc định Mức 1: Các cặp âm dễ ngọng đặc thù.
+     */
+    const DEFAULT_PAIRS = [
+      {
+        id: 'an-anh',
+        label: 'ăn - anh',
+        words: ['ăn', 'anh'],
+        isCustom: false,
+        guides: {
+          'ăn': {
+            title: 'Từ mục tiêu: "ăn" (vần -ăn)',
+            tip: 'Nâng đầu lưỡi chạm nhẹ mặt sau chân răng cửa trên để khép âm mũi -n gọn gàng. Mở hàm vừa phải (tách chuyển động lưỡi khỏi cằm), tránh hạ cằm sâu kéo đầu lưỡi tụt xuống.',
+          },
+          'anh': {
+            title: 'Từ mục tiêu: "anh" (vần -anh)',
+            tip: 'Đầu lưỡi hạ thấp hoặc hướng về phía hàm răng dưới, mặt lưỡi nâng nhẹ về phía ngạc cứng. Miệng mở thoáng/hơi bè ngang và có độ ngân ấm hơn "ăn".',
+          },
+        },
+      },
+      {
+        id: 'din-dinh',
+        label: 'Đìn - Đình',
+        words: ['Đìn', 'Đình'],
+        isCustom: false,
+        guides: {
+          'Đìn': {
+            title: 'Từ mục tiêu: "Đìn" (vần -in)',
+            tip: 'Khép âm cuối -n bằng cách nâng đầu lưỡi chạm nhẹ mặt trong chân răng cửa trên. Khẩu hình gọn, dứt khoát; giữ hàm ổn định để đầu lưỡi chạm tới.',
+          },
+          'Đình': {
+            title: 'Từ mục tiêu: "Đình" (vần -inh)',
+            tip: 'Đầu lưỡi hạ thấp về phía răng cửa dưới, phần giữa lưỡi dâng lên gần vòm miệng trước, khẩu hình mở ngang thoáng hơn "Đìn" để tạo độ vang rõ.',
+          },
+        },
+      },
+      {
+        id: 'cach-cat',
+        label: 'cách - cắt',
+        words: ['cách', 'cắt'],
+        isCustom: false,
+        guides: {
+          'cách': {
+            title: 'Từ mục tiêu: "cách" (vần -ach)',
+            tip: 'Mở miệng thoáng và hơi bè ngang theo nguyên âm "a", mặt lưỡi hướng lên vòm miệng trước; đầu lưỡi không chạm cứng lên chân răng trên.',
+          },
+          'cắt': {
+            title: 'Từ mục tiêu: "cắt" (vần -ăt)',
+            tip: 'Nguyên âm "ă" ngắn và gọn hơn; khi kết thúc tiếng, nâng đầu lưỡi chạm chân răng trên để chặn hơi dứt khoát với âm cuối -t.',
+          },
+        },
+      },
+      {
+        id: 'mach-mat',
+        label: 'mạch - mặt',
+        words: ['mạch', 'mặt'],
+        isCustom: false,
+        guides: {
+          'mạch': {
+            title: 'Từ mục tiêu: "mạch" (vần -ach, dấu nặng)',
+            tip: 'Mở môi m- nhẹ nhàng, mở ngang nguyên âm -a- thoáng (tránh đọc ngắn vội thành "ă"), giữ đầu lưỡi ở phía dưới và nâng nhẹ thân lưỡi về ngạc cứng kèm thanh nặng dứt khoát.',
+          },
+          'mặt': {
+            title: 'Từ mục tiêu: "mặt" (vần -ăt, dấu nặng)',
+            tip: 'Nguyên âm "ă" ngắn và gọn hơn; khi kết thúc tiếng, nâng đầu lưỡi chạm nhẹ mặt sau chân răng cửa trên để chặn hơi dứt khoát với âm cuối -t.',
+          },
+        },
+      },
+      {
+        id: 'lan-lanh',
+        label: 'lăn - lanh',
+        words: ['lăn', 'lanh'],
+        isCustom: false,
+        guides: {
+          'lăn': {
+            title: 'Từ mục tiêu: "lăn" (vần -ăn)',
+            tip: 'Bật âm đầu "l" rõ ràng rồi khép vần "-ăn" bằng cách nâng đầu lưỡi chạm chân răng trên, không đọc lướt thành "lanh".',
+          },
+          'lanh': {
+            title: 'Từ mục tiêu: "lanh" (vần -anh)',
+            tip: 'Mở khẩu hình thoáng và hơi ngang ở vần "-anh", đầu lưỡi hạ xuống phía dưới thay vì nâng lên chạm chân răng trên như "lăn".',
+          },
+        },
+      },
+      {
+        id: 'tin-tinh',
+        label: 'tin - tinh',
+        words: ['tin', 'tinh'],
+        isCustom: false,
+        guides: {
+          'tin': {
+            title: 'Từ mục tiêu: "tin" (vần -in)',
+            tip: 'Đầu lưỡi nâng lên chạm nhẹ chân răng cửa trên ở cuối vần "-in", khẩu hình khép gọn, không mở bè sang "-inh".',
+          },
+          'tinh': {
+            title: 'Từ mục tiêu: "tinh" (vần -inh)',
+            tip: 'Đầu lưỡi hạ xuống phía chân răng dưới, thân lưỡi nâng nhẹ về ngạc cứng và mở khẩu hình thoáng hơn "tin".',
+          },
+        },
+      },
+      {
+        id: 'tach-tat',
+        label: 'tách - tắt',
+        words: ['tách', 'tắt'],
+        isCustom: false,
+        guides: {
+          'tách': {
+            title: 'Từ mục tiêu: "tách" (vần -ach)',
+            tip: 'Giữ độ mở ngang thoáng của nguyên âm "a" và vần "-ach", đầu lưỡi không chạm cứng lên chân răng trên.',
+          },
+          'tắt': {
+            title: 'Từ mục tiêu: "tắt" (vần -ăt)',
+            tip: 'Thu gọn vần "-ăt" và nâng đầu lưỡi chạm chân răng trên để chặn luồng hơi dứt khoát ở cuối tiếng.',
+          },
+        },
+      },
+      {
+        id: 'bach-bat',
+        label: 'bạch - bật',
+        words: ['bạch', 'bật'],
+        isCustom: false,
+        guides: {
+          'bạch': {
+            title: 'Từ mục tiêu: "bạch" (vần -ach)',
+            tip: 'Mở khẩu hình ngang thoáng theo nguyên âm "a" ở vần "-ach", đầu lưỡi hạ về phía dưới và thân lưỡi nâng nhẹ về ngạc cứng.',
+          },
+          'bật': {
+            title: 'Từ mục tiêu: "bật" (vần -ât)',
+            tip: 'Nâng đầu lưỡi chạm nhẹ mặt sau chân răng cửa trên ở cuối tiếng để chặn hơi dứt khoát với âm cuối -t.',
+          },
+        },
+      },
+    ];
+
+    /**
+     * Dữ liệu mặc định Mức 2: Cụm từ & Câu ngắn mật độ cao các vần dễ ngọng.
+     */
+    const DEFAULT_PHRASES = [
+      {
+        id: 'p_mach_mat_1',
+        text: 'Mạch máu trên mặt',
+        note: 'Tách rõ mạch (-ach, đầu lưỡi dưới) và mặt (-ăt, đầu lưỡi chạm chân răng trên)',
+        isCustom: false,
+      },
+      {
+        id: 'p_mach_mat_2',
+        text: 'Mặt bàn sạch sẽ',
+        note: 'Chuyển đổi mặt (-ăt) sang sạch (-ach, mở ngang thoáng)',
+        isCustom: false,
+      },
+      {
+        id: 'p_mach_mat_3',
+        text: 'Nói năng mạch lạc',
+        note: 'Giữ khẩu hình mở thoáng ở mạch (-ach) và lạc',
+        isCustom: false,
+      },
+      {
+        id: 'p_dinh_lang',
+        text: 'Cái đình làng',
+        note: 'Hạ đầu lưỡi về phía răng dưới, nâng nhẹ thân lưỡi cho vần -inh ở đình',
+        isCustom: false,
+      },
+      {
+        id: 'p_bua_an_ngon',
+        text: 'Bữa ăn ngon',
+        note: 'Nâng đầu lưỡi chạm nhẹ chân răng cửa trên ở cuối vần ăn (-ăn)',
+        isCustom: false,
+      },
+      {
+        id: 'p_chay_that_nhanh',
+        text: 'Chạy thật nhanh',
+        note: 'Hạ đầu lưỡi xuống dưới và mở miệng thoáng ở nhanh (-anh)',
+        isCustom: false,
+      },
+      {
+        id: 'p1',
+        text: 'Anh ấy đang ăn bữa cơm ngon lành',
+        note: 'Tách rõ: anh (-anh) ↔ ăn (-ăn) ↔ lành (-anh)',
+        isCustom: false,
+      },
+      {
+        id: 'p2',
+        text: 'Sân đình làng yên tĩnh buổi bình minh',
+        note: 'Tập hạ đầu lưỡi đều ở chuỗi vần -inh: đình, tĩnh, bình, minh',
+        isCustom: false,
+      },
+      {
+        id: 'p3',
+        text: 'Anh Minh cắt giấy gọn gàng và đúng cách',
+        note: 'Chuyển đổi nhanh: anh/Minh (-nh) ↔ cắt (-ăt) ↔ cách (-ach)',
+        isCustom: false,
+      },
+    ];
+
+    /**
+     * Dữ liệu mặc định Mức 3: Đoạn văn luyện phản xạ & chấm điểm từng từ.
+     */
+    const DEFAULT_PARAGRAPHS = [
+      {
+        id: 'para1',
+        title: 'Bữa sáng ở đình làng',
+        text: 'Sáng sớm bình minh, anh Minh dắt em nhỏ đi ngang qua sân đình làng. Hai anh em ghé quán quen ăn bát bún nóng hổi và uống nước chanh mát lành. Mọi người trò chuyện rành mạch, vui vẻ trước khi bắt đầu ngày làm việc mới.',
+        isCustom: false,
+      },
+      {
+        id: 'para2',
+        title: 'Góc bàn học ngăn nắp',
+        text: 'Trên bàn học sạch sẽ, Khánh cẩn thận cắt từng mảnh giấy màu xanh để dán nhãn sách. Cậu luôn giữ thói quen sắp xếp đồ dùng ngăn nắp, tách bạch từng ngăn nhỏ nên lúc cần tìm gì cũng rất nhanh chóng và chính xác.',
+        isCustom: false,
+      },
+      {
+        id: 'para3',
+        title: 'Tin vui đầu tuần',
+        text: 'Hôm nay gia đình anh Thành nhận được tin vui từ phương xa. Cả nhà quây quần bên mâm cơm ấm cúng, cùng nhau ăn bánh và kể chuyện chân tình. Tiếng cười vang khắp căn nhà nhỏ yên bình.',
+        isCustom: false,
+      },
+    ];
+
+    /**
+     * Các vần dễ ngọng trọng tâm cần đánh dấu và chấm điểm riêng.
+     */
+    const TARGET_RHYME_PATTERNS = ['ăn', 'anh', 'in', 'inh', 'ach', 'ăt'];
+
+    /**
+     * Trạng thái ứng dụng trong phiên hiện tại.
+     */
+    const state = {
+      activeLevel: 1, // 1: Cặp âm, 2: Cụm/Câu, 3: Đoạn văn
+      pairs: [],
+      phrases: [],
+      paragraphs: [],
+      selectedPairId: 'an-anh',
+      targetWord: 'anh',
+      selectedPhraseId: 'p1',
+      selectedParagraphId: 'para1',
+      ttsRate: 1,
+      isRecording: false,
+      finalTranscript: '',
+      interimTranscript: '',
+      alternatives: [],
+      paragraphResult: null,
+      history: [],
+      recognition: null,
+      speechSupported: false,
+    };
+
+    /**
+     * Tham chiếu các phần tử giao diện (DOM).
+     */
+    const dom = {
+      supportBanner: document.getElementById('supportBanner'),
+      levelTabs: document.querySelectorAll('.level-tab'),
+      leftCardHeading: document.getElementById('leftCardHeading'),
+      level1Controls: document.getElementById('level1Controls'),
+      level2Controls: document.getElementById('level2Controls'),
+      level3Controls: document.getElementById('level3Controls'),
+      pairSelect: document.getElementById('pairSelect'),
+      deleteCurrentPairBtn: document.getElementById('deleteCurrentPairBtn'),
+      quickTargetButtons: document.getElementById('quickTargetButtons'),
+      activePairBadge: document.getElementById('activePairBadge'),
+      customTargetInput: document.getElementById('customTargetInput'),
+      applyCustomTargetBtn: document.getElementById('applyCustomTargetBtn'),
+      phraseCountBadge: document.getElementById('phraseCountBadge'),
+      phraseListContainer: document.getElementById('phraseListContainer'),
+      paragraphCountBadge: document.getElementById('paragraphCountBadge'),
+      paragraphListContainer: document.getElementById('paragraphListContainer'),
+      // Custom creator
+      resetDefaultsBtn: document.getElementById('resetDefaultsBtn'),
+      toggleCustomDrawerBtn: document.getElementById('toggleCustomDrawerBtn'),
+      customCreatorPanel: document.getElementById('customCreatorPanel'),
+      customTypeBtns: document.querySelectorAll('.custom-type-btn'),
+      addPairForm: document.getElementById('addPairForm'),
+      newWordA: document.getElementById('newWordA'),
+      newWordB: document.getElementById('newWordB'),
+      newPairGuide: document.getElementById('newPairGuide'),
+      addPhraseForm: document.getElementById('addPhraseForm'),
+      newPhraseText: document.getElementById('newPhraseText'),
+      newPhraseNote: document.getElementById('newPhraseNote'),
+      addParagraphForm: document.getElementById('addParagraphForm'),
+      newParagraphTitle: document.getElementById('newParagraphTitle'),
+      newParagraphContent: document.getElementById('newParagraphContent'),
+      customFeedbackMsg: document.getElementById('customFeedbackMsg'),
+      // Tongue guide & TTS
+      tongueGuideTitle: document.getElementById('tongueGuideTitle'),
+      tongueGuideTip: document.getElementById('tongueGuideTip'),
+      machBreakdownBox: document.getElementById('machBreakdownBox'),
+      ttsRateBtns: document.querySelectorAll('.tts-rate-btn'),
+      speakSampleBtn: document.getElementById('speakSampleBtn'),
+      ttsStatusText: document.getElementById('ttsStatusText'),
+      // Recording & Comparison
+      rightCardHeading: document.getElementById('rightCardHeading'),
+      rightCardSubheading: document.getElementById('rightCardSubheading'),
+      micStatusBadge: document.getElementById('micStatusBadge'),
+      micDot: document.getElementById('micDot'),
+      micStatusLabel: document.getElementById('micStatusLabel'),
+      toggleRecordBtn: document.getElementById('toggleRecordBtn'),
+      recordBtnText: document.getElementById('recordBtnText'),
+      clearResultBtn: document.getElementById('clearResultBtn'),
+      wordPhraseComparisonView: document.getElementById('wordPhraseComparisonView'),
+      targetBoxLabel: document.getElementById('targetBoxLabel'),
+      targetDisplay: document.getElementById('targetDisplay'),
+      targetSubInfo: document.getElementById('targetSubInfo'),
+      heardBox: document.getElementById('heardBox'),
+      heardLabel: document.getElementById('heardLabel'),
+      verdictBadge: document.getElementById('verdictBadge'),
+      finalTranscriptDisplay: document.getElementById('finalTranscriptDisplay'),
+      interimTranscriptDisplay: document.getElementById('interimTranscriptDisplay'),
+      comparisonFeedback: document.getElementById('comparisonFeedback'),
+      altCountBadge: document.getElementById('altCountBadge'),
+      alternativesList: document.getElementById('alternativesList'),
+      // Paragraph view
+      paragraphScoringView: document.getElementById('paragraphScoringView'),
+      paraOverallScore: document.getElementById('paraOverallScore'),
+      paraOverallDetail: document.getElementById('paraOverallDetail'),
+      paraTargetRhymeScore: document.getElementById('paraTargetRhymeScore'),
+      paraTargetRhymeDetail: document.getElementById('paraTargetRhymeDetail'),
+      paraGradeBadge: document.getElementById('paraGradeBadge'),
+      paraWordCountInfo: document.getElementById('paraWordCountInfo'),
+      paraDisplayTitle: document.getElementById('paraDisplayTitle'),
+      paragraphAlignedDisplay: document.getElementById('paragraphAlignedDisplay'),
+      paraInterimLine: document.getElementById('paraInterimLine'),
+      paraHeardRawText: document.getElementById('paraHeardRawText'),
+      paraErrorCountBadge: document.getElementById('paraErrorCountBadge'),
+      paraErrorList: document.getElementById('paraErrorList'),
+      // Simulator & History
+      simulatedInput: document.getElementById('simulatedInput'),
+      simulateCheckBtn: document.getElementById('simulateCheckBtn'),
+      historyTableBody: document.getElementById('historyTableBody'),
+      clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+      statTotal: document.getElementById('statTotal'),
+      statCorrect: document.getElementById('statCorrect'),
+      statAccuracy: document.getElementById('statAccuracy'),
+    };
+
+    /**
+     * Tải dữ liệu mặc định kết hợp dữ liệu tự tạo từ localStorage.
+     */
+    function loadAllContentFromStorage() {
+      let customPairs = [];
+      let customPhrases = [];
+      let customParagraphs = [];
+
+      try {
+        customPairs = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_PAIRS) || '[]');
+        customPhrases = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_PHRASES) || '[]');
+        customParagraphs = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_PARAGRAPHS) || '[]');
+      } catch (e) {
+        customPairs = [];
+        customPhrases = [];
+        customParagraphs = [];
+      }
+
+      state.pairs = [...DEFAULT_PAIRS, ...(Array.isArray(customPairs) ? customPairs : [])];
+      state.phrases = [...DEFAULT_PHRASES, ...(Array.isArray(customPhrases) ? customPhrases : [])];
+      state.paragraphs = [...DEFAULT_PARAGRAPHS, ...(Array.isArray(customParagraphs) ? customParagraphs : [])];
+    }
+
+    /**
+     * Lưu các mục tự tạo vào localStorage.
+     */
+    function saveCustomContentToStorage() {
+      try {
+        const customPairs = state.pairs.filter((p) => p.isCustom);
+        const customPhrases = state.phrases.filter((p) => p.isCustom);
+        const customParagraphs = state.paragraphs.filter((p) => p.isCustom);
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_PAIRS, JSON.stringify(customPairs));
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_PHRASES, JSON.stringify(customPhrases));
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_PARAGRAPHS, JSON.stringify(customParagraphs));
+      } catch (e) {
+        // Bỏ qua nếu trình duyệt chặn localStorage ở chế độ ẩn danh nghiêm ngặt
+      }
+    }
+
+    /**
+     * Chuẩn hóa chuỗi tiếng Việt để so sánh chính xác cả dấu thanh và dấu mũ/trăng.
+     * @param {string} text
+     * @returns {string}
+     */
+    function normalizeVietnamese(text) {
+      return (text || '')
+        .toLowerCase()
+        .normalize('NFC')
+        .replace(/[.,!?;:"“”'()\-–—…/\\]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    /**
+     * Bỏ dấu thanh (sắc, huyền, hỏi, ngã, nặng) nhưng giữ nguyên nguyên âm tiếng Việt (ă, â, ê, ô, ơ, ư)
+     * để nhận diện vần cuối chính xác (ví dụ: "đình" -> "đinh" -> kết thúc bằng "inh").
+     * @param {string} word
+     * @returns {string}
+     */
+    function stripToneMarksOnly(word) {
+      const clean = normalizeVietnamese(word);
+      const toneMap = {
+        'à': 'a', 'á': 'a', 'ả': 'a', 'ã': 'a', 'ạ': 'a',
+        'ằ': 'ă', 'ắ': 'ă', 'ẳ': 'ă', 'ẵ': 'ă', 'ặ': 'ă',
+        'ầ': 'â', 'ấ': 'â', 'ẩ': 'â', 'ẫ': 'â', 'ậ': 'â',
+        'è': 'e', 'é': 'e', 'ẻ': 'e', 'ẽ': 'e', 'ẹ': 'e',
+        'ề': 'ê', 'ế': 'ê', 'ể': 'ê', 'ễ': 'ê', 'ệ': 'ê',
+        'ì': 'i', 'í': 'i', 'ỉ': 'i', 'ĩ': 'i', 'ị': 'i',
+        'ò': 'o', 'ó': 'o', 'ỏ': 'o', 'õ': 'o', 'ọ': 'o',
+        'ồ': 'ô', 'ố': 'ô', 'ổ': 'ô', 'ỗ': 'ô', 'ộ': 'ô',
+        'ờ': 'ơ', 'ớ': 'ơ', 'ở': 'ơ', 'ỡ': 'ơ', 'ợ': 'ơ',
+        'ù': 'u', 'ú': 'u', 'ủ': 'u', 'ũ': 'u', 'ụ': 'u',
+        'ừ': 'ư', 'ứ': 'ư', 'ử': 'ư', 'ữ': 'ư', 'ự': 'ư',
+        'ỳ': 'y', 'ý': 'y', 'ỷ': 'y', 'ỹ': 'y', 'ỵ': 'y',
+      };
+      return clean
+        .split('')
+        .map((ch) => toneMap[ch] || ch)
+        .join('');
+    }
+
+    /**
+     * Kiểm tra một tiếng có thuộc nhóm vần dễ ngọng (ăn/anh, in/inh, ach/ăt) hay không.
+     * @param {string} word
+     * @returns {string|null} Trả về tên vần (vd: '-anh') hoặc null
+     */
+    function detectTargetRhyme(word) {
+      const toneless = stripToneMarksOnly(word);
+      if (!toneless) return null;
+      for (const r of TARGET_RHYME_PATTERNS) {
+        if (toneless.endsWith(r)) {
+          return '-' + r;
+        }
+      }
+      return null;
+    }
+
+    /**
+     * Trích xuất phần vần gợi ý hiển thị dưới từ mục tiêu.
+     * @param {string} word
+     * @returns {string}
+     */
+    function guessRhymeHint(word) {
+      const lastToken = normalizeVietnamese(word).split(' ').pop() || '';
+      if (!lastToken) return 'Tùy chỉnh';
+      const detected = detectTargetRhyme(lastToken);
+      if (detected) return detected;
+      const toneless = stripToneMarksOnly(lastToken);
+      return toneless.length > 1 ? '-' + toneless.slice(-2) : toneless;
+    }
+
+    /**
+     * Lấy hướng dẫn đặt đầu lưỡi tương ứng theo mức độ và nội dung đang chọn.
+     */
+    function updateTongueGuidePanel() {
+      const isMachTarget =
+        state.activeLevel === 1 && normalizeVietnamese(state.targetWord) === 'mạch';
+      if (dom.machBreakdownBox) {
+        dom.machBreakdownBox.classList.toggle('hidden', !isMachTarget);
+      }
+
+      if (state.activeLevel === 1) {
+        const targetTokens = normTarget.split(' ');
+        const heardTokens = normHeard.split(' ');
+        const exactMatch = normHeard === normTarget;
+        const containsPhrase =
+          targetTokens.length > 1
+            ? (` ${normHeard} `).includes(` ${normTarget} `)
+            : heardTokens.includes(normTarget);
+
+        if (exactMatch || containsPhrase) {
+          return {
+            status: 'correct',
+            badgeText: 'ĐÚNG',
+            message: exactMatch
+              ? `Khớp chính xác với từ mục tiêu "${target}".`
+              : `Hệ thống nghe được "${heard}" — có chứa đúng mục tiêu "${target}".`,
+            scorePct: 100,
+          };
+        }
+
+        const confusedWord = findConfusedOppositeWord(target, heard);
+        if (confusedWord) {
+          return {
+            status: 'mismatch',
+            badgeText: 'NHẦM SANG TỪ ĐỐI LẬP',
+            message: `Cảnh báo: Bạn đặt mục tiêu "${target}" nhưng máy lại nhận thành từ đối lập "${confusedWord}"! Hãy chỉnh lại vị trí đầu lưỡi.`,
+            scorePct: 0,
+          };
+        }
+
+        return {
+          status: 'mismatch',
+          badgeText: 'SAI / LỆCH VẦN',
+          message: `Bạn đặt mục tiêu "${target}" nhưng hệ thống nghe ra "${heard}". Hãy kiểm tra lại điểm chạm đầu lưỡi và độ mở miệng.`,
+          scorePct: 0,
+        };
+      }
+
+      // Mức 2: Đánh giá cụm từ / câu ngắn bằng word alignment
+      const aligned = alignWords(target, heard);
+      const totalWords = aligned.tokens.length;
+      const matchedCount = aligned.tokens.filter((t) => t.isMatch).length;
+      const scorePct = totalWords > 0 ? Math.round((matchedCount / totalWords) * 100) : 0;
+
+      if (scorePct === 100) {
+        return {
+          status: 'correct',
+          badgeText: 'ĐÚNG 100%',
+          message: `Tuyệt vời! Bạn đã đọc chuẩn toàn bộ ${totalWords}/${totalWords} tiếng trong câu.`,
+          scorePct: 100,
+        };
+      }
+
+      const missedList = aligned.tokens
+        .filter((t) => !t.isMatch)
+        .map((t) => (t.heardWord ? `"${t.clean}" → "${t.heardWord}"` : `"${t.clean}" (thiếu)`))
+        .join(', ');
+
+      return {
+        status: 'mismatch',
+        badgeText: `ĐẠT ${scorePct}% (${matchedCount}/${totalWords})`,
+        message: `Cần chú ý các tiếng chưa khớp: ${missedList}.`,
+        scorePct,
+      };
+    }
+
+    /**
+     * Tách văn bản thành danh sách token giữ lại dấu câu để hiển thị đẹp mắt trên đoạn văn.
+     * @param {string} text
+     */
+    function tokenizeDisplayText(text) {
+      const rawParts = (text || '').trim().split(/\s+/).filter(Boolean);
+      return rawParts.map((raw, index) => {
+        const clean = normalizeVietnamese(raw);
+        const targetRhyme = detectTargetRhyme(clean);
+        return {
+          index,
+          raw,
+          clean,
+          targetRhyme,
+          isTargetRhyme: Boolean(targetRhyme),
+          isMatch: null, // null: chưa chấm, true: đúng, false: sai/thiếu
+          heardWord: null,
+        };
+      });
+    }
+
+    /**
+     * Thuật toán căn chỉnh từng từ (Levenshtein / Dynamic Programming word-level alignment)
+     * giữa văn bản gốc và văn bản hệ thống nghe được.
+     * @param {string} referenceText
+     * @param {string} hypothesisText
+     */
+    function alignWords(referenceText, hypothesisText) {
+      const tokens = tokenizeDisplayText(referenceText);
+      const refWords = tokens.map((t) => t.clean);
+      const hypRaw = (hypothesisText || '').trim().split(/\s+/).filter(Boolean);
+      const hypWords = hypRaw.map((w) => normalizeVietnamese(w)).filter(Boolean);
+
+      const n = refWords.length;
+      const m = hypWords.length;
+
+      if (n === 0) {
+        return { tokens: [], overallScore: 0, rhymeScore: null, errors: [] };
+      }
+
+      if (m === 0) {
+        tokens.forEach((t) => {
+          t.isMatch = false;
+          t.heardWord = null;
+        });
+        return {
+          tokens,
+          overallScore: 0,
+          rhymeScore: tokens.some((t) => t.isTargetRhyme) ? 0 : null,
+          errors: tokens.map((t) => ({
+            expected: t.raw.replace(/[.,!?;:"“”'()]/g, ''),
+            heard: '(không nghe thấy)',
+            isTargetRhyme: t.isTargetRhyme,
+            rhyme: t.targetRhyme,
+          })),
+        };
+      }
+
+      // Ma trận DP tìm căn chỉnh tối ưu giữa refWords (n) và hypWords (m)
+      const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+      for (let i = 0; i <= n; i++) dp[i][0] = i;
+      for (let j = 0; j <= m; j++) dp[0][j] = j;
+
+      for (let i = 1; i <= n; i++) {
+        for (let j = 1; j <= m; j++) {
+          const cost = refWords[i - 1] === hypWords[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,      // xóa / đọc thiếu từ gốc
+            dp[i][j - 1] + 1,      // chèn dư từ nhận diện
+            dp[i - 1][j - 1] + cost // khớp hoặc thay thế
+          );
+        }
+      }
+
+      // Truy vết ngược (Backtrack) để gán từng từ gốc khớp với từ nghe được tương ứng
+      let i = n;
+      let j = m;
+      while (i > 0 || j > 0) {
+        if (i > 0 && j > 0 && refWords[i - 1] === hypWords[j - 1] && dp[i][j] === dp[i - 1][j - 1]) {
+          tokens[i - 1].isMatch = true;
+          tokens[i - 1].heardWord = hypRaw[j - 1];
+          i--;
+          j--;
+        } else if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + 1) {
+          tokens[i - 1].isMatch = false;
+          tokens[i - 1].heardWord = hypRaw[j - 1];
+          i--;
+          j--;
+        } else if (i > 0 && dp[i][j] === dp[i - 1][j] + 1) {
+          tokens[i - 1].isMatch = false;
+          tokens[i - 1].heardWord = null;
+          i--;
+        } else {
+          j--;
+        }
+      }
+
+      const matchedTotal = tokens.filter((t) => t.isMatch).length;
+      const overallScore = Math.round((matchedTotal / n) * 100);
+
+      const rhymeTokens = tokens.filter((t) => t.isTargetRhyme);
+      const rhymeMatched = rhymeTokens.filter((t) => t.isMatch).length;
+      const rhymeScore = rhymeTokens.length > 0 ? Math.round((rhymeMatched / rhymeTokens.length) * 100) : null;
+
+      const errors = tokens
+        .filter((t) => !t.isMatch)
+        .map((t) => ({
+          expected: t.raw.replace(/[.,!?;:"“”'()]/g, ''),
+          heard: t.heardWord ? t.heardWord.replace(/[.,!?;:"“”'()]/g, '') : '(bỏ sót / không rõ)',
+          isTargetRhyme: t.isTargetRhyme,
+          rhyme: t.targetRhyme,
+        }));
+
+      return {
+        tokens,
+        overallScore,
+        rhymeScore,
+        matchedTotal,
+        totalWords: n,
+        rhymeMatched,
+        rhymeTotal: rhymeTokens.length,
+        errors,
+      };
+    }
+
+    /**
+     * Hiển thị banner cảnh báo hoặc hướng dẫn môi trường trình duyệt.
+     */
+    function showBanner(type, title, body) {
+      const styles = {
+        info: 'bg-sky-50 border-sky-200 text-sky-900',
+        warning: 'bg-amber-50 border-amber-200 text-amber-950',
+        error: 'bg-rose-50 border-rose-200 text-rose-950',
+      };
+      dom.supportBanner.className = `mb-6 rounded-2xl border p-4 sm:p-5 text-sm shadow-sm ${styles[type] || styles.info}`;
+      dom.supportBanner.innerHTML = `<div class="font-bold mb-1">${title}</div><div class="leading-relaxed">${body}</div>`;
+      dom.supportBanner.classList.remove('hidden');
+    }
+
+    /**
+     * Chuyển đổi giữa 3 mức độ luyện tập.
+     * @param {number} level
+     */
+    function setActiveLevel(level) {
+      state.activeLevel = level;
+      state.finalTranscript = '';
+      state.interimTranscript = '';
+      state.alternatives = [];
+      state.paragraphResult = null;
+
+      // Cập nhật giao diện các tab mức độ
+      dom.levelTabs.forEach((tab) => {
+        const tabLvl = Number(tab.dataset.level);
+        if (tabLvl === level) {
+          tab.className =
+            'level-tab text-left rounded-2xl border-2 border-indigo-600 bg-indigo-600 text-white p-4 shadow-xs transition cursor-pointer';
+          tab.querySelectorAll('span, div').forEach((el) => {
+            el.classList.remove('text-indigo-600', 'text-slate-900', 'text-slate-500', 'bg-slate-100', 'text-slate-600', 'bg-amber-100', 'text-amber-800');
+          });
+        } else {
+          tab.className =
+            'level-tab text-left rounded-2xl border-2 border-slate-200 bg-white/95 hover:border-indigo-300 text-slate-800 p-4 shadow-xs transition cursor-pointer';
+        }
+      });
+
+      // Ẩn/hiện panel điều khiển tương ứng ở cột trái và cột phải
+      dom.level1Controls.classList.toggle('hidden', level !== 1);
+      dom.level2Controls.classList.toggle('hidden', level !== 2);
+      dom.level3Controls.classList.toggle('hidden', level !== 3);
+
+      dom.wordPhraseComparisonView.classList.toggle('hidden', level === 3);
+      dom.paragraphScoringView.classList.toggle('hidden', level !== 3);
+
+      if (level === 1) {
+        dom.leftCardHeading.textContent = '1. Chọn cặp âm luyện tập';
+        dom.rightCardHeading.textContent = '2. Ghi âm & đối chiếu từng từ';
+        dom.rightCardSubheading.textContent = 'Đọc rõ từ mục tiêu để kiểm tra xem máy nhận diện đúng hay lệch sang từ đối lập.';
+        dom.targetBoxLabel.textContent = 'Từ mục tiêu';
+        setTargetWord(state.targetWord);
+      } else if (level === 2) {
+        dom.leftCardHeading.textContent = '1. Chọn cụm từ / câu ngắn';
+        dom.rightCardHeading.textContent = '2. Đọc câu & kiểm tra từng tiếng';
+        dom.rightCardSubheading.textContent = 'Đọc liền mạch cụm từ/câu ngắn ở tốc độ vừa phải rồi đối chiếu từng tiếng.';
+        dom.targetBoxLabel.textContent = 'Câu mục tiêu';
+        renderPhraseList();
+        selectPhrase(state.selectedPhraseId);
+      } else {
+        dom.leftCardHeading.textContent = '1. Chọn đoạn văn luyện phản xạ';
+        dom.rightCardHeading.textContent = '2. Đọc đoạn văn & chấm điểm tự động';
+        dom.rightCardSubheading.textContent = 'Đọc hết đoạn văn rồi xem điểm tổng thể, điểm nhóm âm khó và màu từng từ.';
+        renderParagraphList();
+        selectParagraph(state.selectedParagraphId);
+      }
+
+      updateTongueGuidePanel();
+    }
+
+    /**
+     * Khởi tạo danh sách chọn cặp âm Mức 1.
+     */
+    function initPairControls() {
+      dom.pairSelect.innerHTML = '';
+      state.pairs.forEach((pair) => {
+        const option = document.createElement('option');
+        option.value = pair.id;
+        option.textContent = pair.isCustom ? `Cặp ${pair.label} (Tự thêm)` : `Cặp ${pair.label}`;
+        dom.pairSelect.appendChild(option);
+      });
+
+      if (!state.pairs.some((p) => p.id === state.selectedPairId)) {
+        state.selectedPairId = state.pairs[0].id;
+      }
+      dom.pairSelect.value = state.selectedPairId;
+      renderQuickTargetButtons();
+    }
+
+    /**
+     * Render các nút chọn nhanh từ mục tiêu theo cặp đang chọn (Mức 1).
+     */
+    function renderQuickTargetButtons() {
+      const pair = state.pairs.find((p) => p.id === state.selectedPairId) || state.pairs[0];
+      dom.activePairBadge.textContent = `Cặp: ${pair.label}`;
+      dom.deleteCurrentPairBtn.classList.toggle('hidden', !pair.isCustom);
+      dom.quickTargetButtons.innerHTML = '';
+
+      pair.words.forEach((word) => {
+        const isSelected = normalizeVietnamese(word) === normalizeVietnamese(state.targetWord);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = word;
+        btn.className = isSelected
+          ? 'rounded-xl bg-indigo-600 text-white font-bold text-base py-2.5 px-3 shadow-xs ring-2 ring-indigo-300 transition cursor-pointer'
+          : 'rounded-xl bg-white hover:bg-indigo-50 text-slate-800 border border-slate-200 font-semibold text-base py-2.5 px-3 transition cursor-pointer';
+        btn.addEventListener('click', () => {
+          setTargetWord(word);
+        });
+        dom.quickTargetButtons.appendChild(btn);
+      });
+    }
+
+    /**
+     * Cập nhật từ mục tiêu hiện tại ở Mức 1.
+     */
+    function setTargetWord(newTarget) {
+      const cleaned = (newTarget || '').trim();
+      if (!cleaned) return;
+      state.targetWord = cleaned;
+      dom.targetDisplay.textContent = cleaned;
+      dom.targetDisplay.className = 'text-3xl sm:text-4xl font-extrabold text-slate-900 break-words my-2';
+      dom.targetSubInfo.innerHTML = `Vần gợi ý: <span class="font-semibold">${guessRhymeHint(cleaned)}</span>`;
+
+      renderQuickTargetButtons();
+      updateTongueGuidePanel();
+      renderComparisonBox();
+    }
+
+    /**
+     * Render danh sách cụm từ & câu ngắn (Mức 2).
+     */
+    function renderPhraseList() {
+      dom.phraseCountBadge.textContent = `${state.phrases.length} câu`;
+      dom.phraseListContainer.innerHTML = '';
+
+      state.phrases.forEach((phrase) => {
+        const isSelected = phrase.id === state.selectedPhraseId;
+        const item = document.createElement('div');
+        item.className = isSelected
+          ? 'rounded-xl border-2 border-indigo-600 bg-indigo-50/70 p-3 transition cursor-pointer'
+          : 'rounded-xl border border-slate-200 bg-white hover:border-indigo-300 p-3 transition cursor-pointer';
+
+        item.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(phrase.text)}</div>
+            ${
+              phrase.isCustom
+                ? `<button type="button" data-delete-phrase="${escapeHtml(phrase.id)}" class="shrink-0 text-[11px] font-semibold text-rose-600 hover:text-rose-800 px-1.5 py-0.5 rounded bg-rose-50 cursor-pointer">Xóa</button>`
+                : ''
+            }
+          </div>
+          ${phrase.note ? `<div class="mt-1 text-xs text-slate-500">${escapeHtml(phrase.note)}</div>` : ''}
+        `;
+
+        item.addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-delete-phrase]');
+          if (delBtn) {
+            e.stopPropagation();
+            deleteCustomPhrase(delBtn.dataset.deletePhrase);
+            return;
+          }
+          selectPhrase(phrase.id);
+        });
+
+        dom.phraseListContainer.appendChild(item);
+      });
+    }
+
+    /**
+     * Chọn một cụm từ/câu ngắn ở Mức 2.
+     */
+    function selectPhrase(phraseId) {
+      const found = state.phrases.find((p) => p.id === phraseId) || state.phrases[0];
+      if (!found) return;
+      state.selectedPhraseId = found.id;
+      state.targetWord = found.text;
+      state.finalTranscript = '';
+      state.interimTranscript = '';
+      state.alternatives = [];
+
+      dom.targetDisplay.textContent = found.text;
+      dom.targetDisplay.className = 'text-xl sm:text-2xl font-extrabold text-slate-900 break-words my-2 leading-snug';
+      dom.targetSubInfo.textContent = found.note || 'Đọc rõ ràng từng tiếng trong câu.';
+
+      renderPhraseList();
+      updateTongueGuidePanel();
+      renderComparisonBox();
+    }
+
+    /**
+     * Render danh sách đoạn văn (Mức 3).
+     */
+    function renderParagraphList() {
+      dom.paragraphCountBadge.textContent = `${state.paragraphs.length} đoạn`;
+      dom.paragraphListContainer.innerHTML = '';
+
+      state.paragraphs.forEach((para) => {
+        const isSelected = para.id === state.selectedParagraphId;
+        const preview = para.text.length > 85 ? para.text.slice(0, 85) + '…' : para.text;
+        const item = document.createElement('div');
+        item.className = isSelected
+          ? 'rounded-xl border-2 border-indigo-600 bg-indigo-50/70 p-3 transition cursor-pointer'
+          : 'rounded-xl border border-slate-200 bg-white hover:border-indigo-300 p-3 transition cursor-pointer';
+
+        item.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="text-sm font-bold text-slate-900">${escapeHtml(para.title)}</div>
+            ${
+              para.isCustom
+                ? `<button type="button" data-delete-para="${escapeHtml(para.id)}" class="shrink-0 text-[11px] font-semibold text-rose-600 hover:text-rose-800 px-1.5 py-0.5 rounded bg-rose-50 cursor-pointer">Xóa</button>`
+                : ''
+            }
+          </div>
+          <div class="mt-1 text-xs text-slate-600 leading-relaxed">${escapeHtml(preview)}</div>
+        `;
+
+        item.addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-delete-para]');
+          if (delBtn) {
+            e.stopPropagation();
+            deleteCustomParagraph(delBtn.dataset.deletePara);
+            return;
+          }
+          selectParagraph(para.id);
+        });
+
+        dom.paragraphListContainer.appendChild(item);
+      });
+    }
+
+    /**
+     * Chọn một đoạn văn ở Mức 3 và hiển thị các từ vần dễ ngọng được gạch chân sẵn.
+     */
+    function selectParagraph(paraId) {
+      const found = state.paragraphs.find((p) => p.id === paraId) || state.paragraphs[0];
+      if (!found) return;
+      state.selectedParagraphId = found.id;
+      state.targetWord = found.text;
+      state.finalTranscript = '';
+      state.interimTranscript = '';
+      state.alternatives = [];
+      state.paragraphResult = null;
+
+      renderParagraphList();
+      updateTongueGuidePanel();
+      renderParagraphScoringView();
+    }
+
+    /**
+     * Cập nhật giao diện khu vực đối chiếu Mức 1 & Mức 2.
+     */
+    function renderComparisonBox() {
+      const displayHeard = state.finalTranscript || state.interimTranscript || '';
+      dom.finalTranscriptDisplay.textContent = state.finalTranscript || (state.interimTranscript ? '…' : '—');
+      dom.interimTranscriptDisplay.textContent = state.interimTranscript
+        ? `Đang nghe tạm thời: "${state.interimTranscript}"`
+        : '';
+
+      const evalResult = evaluateWordOrPhrase(state.targetWord, displayHeard);
+
+      dom.heardBox.classList.remove(
+        'border-slate-200',
+        'bg-slate-50/80',
+        'border-emerald-400',
+        'bg-emerald-50/70',
+        'border-rose-400',
+        'bg-rose-50/75'
+      );
+      dom.verdictBadge.classList.remove(
+        'bg-slate-200',
+        'text-slate-700',
+        'bg-emerald-600',
+        'text-white',
+        'bg-rose-600',
+        'text-white'
+      );
+
+      if (evalResult.status === 'correct') {
+        dom.heardBox.classList.add('border-emerald-400', 'bg-emerald-50/70');
+        dom.verdictBadge.classList.add('bg-emerald-600', 'text-white');
+        dom.comparisonFeedback.className = 'mt-2 text-xs sm:text-sm font-semibold text-emerald-800';
+      } else if (evalResult.status === 'mismatch') {
+        dom.heardBox.classList.add('border-rose-400', 'bg-rose-50/75');
+        dom.verdictBadge.classList.add('bg-rose-600', 'text-white');
+        dom.comparisonFeedback.className = 'mt-2 text-xs sm:text-sm font-semibold text-rose-800';
+      } else {
+        dom.heardBox.classList.add('border-slate-200', 'bg-slate-50/80');
+        dom.verdictBadge.classList.add('bg-slate-200', 'text-slate-700');
+        dom.comparisonFeedback.className = 'mt-2 text-xs sm:text-sm font-medium text-slate-600';
+      }
+
+      dom.verdictBadge.textContent = evalResult.badgeText;
+      dom.comparisonFeedback.textContent = evalResult.message;
+
+      if (!state.alternatives || state.alternatives.length === 0) {
+        dom.altCountBadge.textContent = '0 phương án';
+        dom.alternativesList.innerHTML = '<span>Chưa có phương án thay thế nào được trả về.</span>';
+      } else {
+        dom.altCountBadge.textContent = `${state.alternatives.length} phương án`;
+        dom.alternativesList.innerHTML = '';
+        state.alternatives.forEach((alt, idx) => {
+          const pill = document.createElement('span');
+          const confPct =
+            typeof alt.confidence === 'number' && alt.confidence > 0
+              ? ` · ${Math.round(alt.confidence * 100)}%`
+              : '';
+          pill.className =
+            idx === 0
+              ? 'inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-semibold'
+              : 'inline-flex items-center px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 font-medium';
+          pill.textContent = `${alt.transcript}${confPct}`;
+          dom.alternativesList.appendChild(pill);
+        });
+      }
+    }
+
+    /**
+     * Render giao diện Mức 3: đoạn văn với từng từ được highlight/tô màu và bảng điểm chi tiết.
+     */
+    function renderParagraphScoringView() {
+      const para = state.paragraphs.find((p) => p.id === state.selectedParagraphId) || state.paragraphs[0];
+      if (!para) return;
+
+      dom.paraDisplayTitle.textContent = para.title;
+      dom.paraInterimLine.textContent = state.interimTranscript
+        ? `Đang nghe: "${state.interimTranscript}"`
+        : '';
+
+      const tokens = state.paragraphResult ? state.paragraphResult.tokens : tokenizeDisplayText(para.text);
+      const targetRhymeCount = tokens.filter((t) => t.isTargetRhyme).length;
+      dom.paraWordCountInfo.textContent = `${tokens.length} tiếng (${targetRhymeCount} từ chứa vần khó)`;
+
+      // Render từng từ với màu trạng thái trực quan
+      dom.paragraphAlignedDisplay.innerHTML = tokens
+        .map((tok) => {
+          let cls = 'inline-block px-1.5 py-0.5 mx-0.5 my-0.5 rounded-md transition ';
+          let titleAttr = tok.isTargetRhyme ? `Vần trọng tâm ${tok.targetRhyme}` : 'Từ thông thường';
+
+          if (tok.isMatch === true) {
+            cls += 'bg-emerald-100 text-emerald-900 font-semibold ';
+            if (tok.isTargetRhyme) {
+              cls += 'border-b-2 border-emerald-600 ';
+            }
+            titleAttr += ' — Đọc đúng';
+          } else if (tok.isMatch === false) {
+            cls += 'bg-rose-100 text-rose-900 font-bold ';
+            if (tok.isTargetRhyme) {
+              cls += 'border-b-2 border-rose-600 ';
+            }
+            titleAttr += tok.heardWord ? ` — Máy nghe thành "${tok.heardWord}"` : ' — Bị bỏ sót / không rõ';
+          } else if (tok.isTargetRhyme) {
+            cls += 'bg-amber-100/80 text-amber-950 border-b-2 border-amber-500 ';
+          }
+
+          return `<span class="${cls}" title="${escapeHtml(titleAttr)}">${escapeHtml(tok.raw)}</span>`;
+        })
+        .join(' ');
+
+      if (!state.paragraphResult) {
+        dom.paraOverallScore.textContent = '—';
+        dom.paraOverallDetail.textContent = 'Chưa chấm điểm';
+        dom.paraTargetRhymeScore.textContent = '—';
+        dom.paraTargetRhymeDetail.textContent = `${targetRhymeCount} từ chứa ăn/anh, in/inh, ach/ăt`;
+        dom.paraGradeBadge.className =
+          'mt-1.5 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+        dom.paraGradeBadge.textContent = 'Chờ đọc đoạn văn';
+        dom.paraHeardRawText.textContent =
+          'Chưa có bản ghi âm. Bấm nút ghi âm phía trên và đọc liền mạch cả đoạn văn.';
+        dom.paraErrorCountBadge.textContent = '0 lỗi';
+        dom.paraErrorList.innerHTML =
+          '<p class="text-slate-500">Các từ đọc sai hoặc nhầm vần sẽ được liệt kê tại đây (ví dụ: \'đình\' → nghe thành \'đìn\').</p>';
+        return;
+      }
+
+      const res = state.paragraphResult;
+      dom.paraOverallScore.textContent = `${res.overallScore}%`;
+      dom.paraOverallDetail.textContent = `Đúng ${res.matchedTotal}/${res.totalWords} tiếng`;
+
+      if (res.rhymeScore !== null) {
+        dom.paraTargetRhymeScore.textContent = `${res.rhymeScore}%`;
+        dom.paraTargetRhymeDetail.textContent = `Đúng ${res.rhymeMatched}/${res.rhymeTotal} từ vần khó`;
+      } else {
+        dom.paraTargetRhymeScore.textContent = 'N/A';
+        dom.paraTargetRhymeDetail.textContent = 'Đoạn văn không có từ vần mẫu';
+      }
+
+      // Xếp loại đánh giá
+      if (res.overallScore >= 90 && (res.rhymeScore === null || res.rhymeScore >= 85)) {
+        dom.paraGradeBadge.className =
+          'mt-1.5 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white';
+        dom.paraGradeBadge.textContent = 'Xuất sắc · Rõ vành rõ chữ';
+      } else if (res.overallScore >= 70) {
+        dom.paraGradeBadge.className =
+          'mt-1.5 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500 text-white';
+        dom.paraGradeBadge.textContent = 'Khá tốt · Cần chỉnh vài vần';
+      } else {
+        dom.paraGradeBadge.className =
+          'mt-1.5 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-rose-600 text-white';
+        dom.paraGradeBadge.textContent = 'Cần luyện chậm lại';
+      }
+
+      dom.paraHeardRawText.textContent = state.finalTranscript || '—';
+      dom.paraErrorCountBadge.textContent = `${res.errors.length} lỗi`;
+
+      if (res.errors.length === 0) {
+        dom.paraErrorList.innerHTML =
+          '<p class="text-emerald-700 font-semibold">Không có từ nào bị lệch! Toàn bộ đoạn văn được nhận diện chính xác.</p>';
+      } else {
+        dom.paraErrorList.innerHTML = res.errors
+          .map(
+            (err) => `
+            <div class="flex items-center justify-between gap-2 bg-white border border-rose-200/80 rounded-lg px-2.5 py-1.5">
+              <div>
+                <span class="font-bold text-slate-900">'${escapeHtml(err.expected)}'</span>
+                <span class="text-slate-400 mx-1">→</span>
+                <span class="font-semibold text-rose-700">nghe thành '${escapeHtml(err.heard)}'</span>
+              </div>
+              ${
+                err.isTargetRhyme
+                  ? `<span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">Vần ${escapeHtml(err.rhyme)}</span>`
+                  : ''
+              }
+            </div>
+          `
+          )
+          .join('');
+      }
+    }
+
+    /**
+     * Xử lý chấm điểm sau khi có văn bản hoàn chỉnh từ microphone hoặc ô mô phỏng.
+     * @param {string} transcriptText
+     */
+    function processCompletedTranscript(transcriptText) {
+      const cleaned = (transcriptText || '').trim();
+      if (!cleaned) return;
+      state.finalTranscript = cleaned;
+      state.interimTranscript = '';
+
+      if (state.activeLevel === 3) {
+        const para = state.paragraphs.find((p) => p.id === state.selectedParagraphId) || state.paragraphs[0];
+        if (!para) return;
+        const alignment = alignWords(para.text, cleaned);
+        state.paragraphResult = alignment;
+        renderParagraphScoringView();
+
+        const isPassed = alignment.overallScore >= 80 && (alignment.rhymeScore === null || alignment.rhymeScore >= 75);
+        const rhymeText = alignment.rhymeScore !== null ? ` · Âm khó: ${alignment.rhymeScore}%` : '';
+        addHistoryEntry({
+          levelLabel: 'Mức 3 · Đoạn văn',
+          target: para.title,
+          heard: `${alignment.matchedTotal}/${alignment.totalWords} từ khớp${rhymeText}`,
+          scoreLabel: `${alignment.overallScore}%`,
+          isCorrect: isPassed,
+        });
+      } else {
+        renderComparisonBox();
+        const evalResult = evaluateWordOrPhrase(state.targetWord, cleaned);
+        if (evalResult.status !== 'idle') {
+          addHistoryEntry({
+            levelLabel: state.activeLevel === 1 ? 'Mức 1 · Cặp âm' : 'Mức 2 · Câu ngắn',
+            target: state.targetWord,
+            heard: cleaned,
+            scoreLabel: state.activeLevel === 1 ? (evalResult.status === 'correct' ? 'Đúng' : 'Sai') : `${evalResult.scorePct}%`,
+            isCorrect: evalResult.status === 'correct',
+          });
+        }
+      }
+    }
+
+    /**
+     * Cập nhật trạng thái nút và chỉ báo micro.
+     */
+    function setRecordingUI(recording, customLabel) {
+      state.isRecording = recording;
+      if (recording) {
+        dom.recordBtnText.textContent = 'Dừng ghi âm & Chấm điểm';
+        dom.toggleRecordBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+        dom.toggleRecordBtn.classList.add('bg-rose-600', 'hover:bg-rose-700', 'animate-pulseRing');
+        dom.micDot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-ping';
+        dom.micStatusBadge.className =
+          'inline-flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+        dom.micStatusLabel.textContent = customLabel || 'Đang lắng nghe...';
+      } else {
+        dom.recordBtnText.textContent = 'Bắt đầu nói / Ghi âm';
+        dom.toggleRecordBtn.classList.remove('bg-rose-600', 'hover:bg-rose-700', 'animate-pulseRing');
+        dom.toggleRecordBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+        dom.micDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        dom.micStatusBadge.className =
+          'inline-flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700';
+        dom.micStatusLabel.textContent = customLabel || 'Sẵn sàng';
+      }
+    }
+
+    /**
+     * Ghi nhận một lượt đọc vào lịch sử phiên hiện tại và cập nhật thống kê.
+     */
+    function addHistoryEntry({ levelLabel, target, heard, scoreLabel, isCorrect }) {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('vi-VN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+
+      state.history.unshift({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        levelLabel,
+        target,
+        heard,
+        scoreLabel,
+        isCorrect,
+        time: timeStr,
+      });
+
+      renderHistoryAndStats();
+    }
+
+    /**
+     * Render bảng lịch sử và thống kê tỷ lệ đạt chuẩn.
+     */
+    function renderHistoryAndStats() {
+      const total = state.history.length;
+      const correctCount = state.history.filter((item) => item.isCorrect).length;
+      const accuracy = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+      dom.statTotal.textContent = String(total);
+      dom.statCorrect.textContent = String(correctCount);
+      dom.statAccuracy.textContent = `${accuracy}%`;
+
+      if (total === 0) {
+        dom.historyTableBody.innerHTML = `
+          <tr id="emptyHistoryRow">
+            <td colspan="5" class="py-8 px-4 text-center text-sm text-slate-400">
+              Chưa có lượt luyện tập nào trong phiên này. Hãy bắt đầu nói hoặc đối chiếu thử!
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      dom.historyTableBody.innerHTML = '';
+      state.history.forEach((entry) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 transition';
+
+        const badgeClass = entry.isCorrect
+          ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+          : 'bg-rose-100 text-rose-800 border border-rose-200';
+
+        tr.innerHTML = `
+          <td class="py-3 px-4 text-xs font-semibold text-indigo-700 whitespace-nowrap">${escapeHtml(entry.levelLabel)}</td>
+          <td class="py-3 px-4 font-bold text-slate-900 max-w-[200px] truncate" title="${escapeHtml(entry.target)}">${escapeHtml(entry.target)}</td>
+          <td class="py-3 px-4 font-medium ${entry.isCorrect ? 'text-emerald-700' : 'text-rose-700'} max-w-[240px] truncate" title="${escapeHtml(entry.heard)}">${escapeHtml(entry.heard)}</td>
+          <td class="py-3 px-4 whitespace-nowrap">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeClass}">
+              ${escapeHtml(entry.scoreLabel)}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(entry.time)}</td>
+        `;
+        dom.historyTableBody.appendChild(tr);
+      });
+    }
+
+    /**
+     * Làm sạch chuỗi HTML để tránh chèn mã ngoài ý muốn.
+     */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Đọc mẫu nội dung hiện tại bằng Web Speech API (speechSynthesis) theo tốc độ đã chọn (0.75x hoặc 1.0x).
+     */
+    function speakCurrentSample() {
+      if (!('speechSynthesis' in window)) {
+        dom.ttsStatusText.textContent = 'Trình duyệt của bạn không hỗ trợ phát âm mẫu tự động (SpeechSynthesis).';
+        return;
+      }
+
+      let textToSpeak = state.targetWord;
+      if (state.activeLevel === 3) {
+        const para = state.paragraphs.find((p) => p.id === state.selectedParagraphId) || state.paragraphs[0];
+        textToSpeak = para ? para.text : '';
+      }
+      if (!textToSpeak) return;
+
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+        utterance.lang = 'vi-VN';
+        utterance.rate = state.ttsRate;
+
+        const voices = window.speechSynthesis.getVoices();
+        const viVoice = voices.find((v) => (v.lang || '').toLowerCase().startsWith('vi'));
+        if (viVoice) {
+          utterance.voice = viVoice;
+        }
+
+        utterance.onstart = () => {
+          dom.ttsStatusText.textContent = `Đang phát âm mẫu (${state.ttsRate}x)...`;
+        };
+        utterance.onend = () => {
+          dom.ttsStatusText.textContent = `Đã phát mẫu xong ở tốc độ ${state.ttsRate}x. Hãy thử đọc lại và đối chiếu.`;
+        };
+        utterance.onerror = () => {
+          dom.ttsStatusText.textContent = 'Không thể phát âm mẫu trên thiết bị này. Bạn có thể tự đọc và kiểm tra qua nhận diện giọng nói.';
+        };
+
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        dom.ttsStatusText.textContent = 'Đã xảy ra lỗi khi phát âm mẫu.';
+      }
+    }
+
+    /**
+     * Xử lý thêm cặp từ tự tạo (Mức 1).
+     */
+    function handleAddCustomPair(e) {
+      e.preventDefault();
+      const wordA = (dom.newWordA.value || '').trim();
+      const wordB = (dom.newWordB.value || '').trim();
+      const customGuide = (dom.newPairGuide.value || '').trim();
+
+      if (!wordA || !wordB) {
+        dom.customFeedbackMsg.className = 'text-xs font-medium text-rose-600 min-h-[1rem]';
+        dom.customFeedbackMsg.textContent = 'Vui lòng nhập đầy đủ cả Từ A và Từ B.';
+        return;
+      }
+
+      const newId = `custom-pair-${Date.now()}`;
+      const newPair = {
+        id: newId,
+        label: `${wordA} - ${wordB}`,
+        words: [wordA, wordB],
+        isCustom: true,
+        guides: {
+          [wordA]: {
+            title: `Từ mục tiêu: "${wordA}" (cặp ${wordA} - ${wordB})`,
+            tip: customGuide || `Đọc rõ "${wordA}", chú ý phân biệt vị trí đặt đầu lưỡi với "${wordB}".`,
+          },
+          [wordB]: {
+            title: `Từ mục tiêu: "${wordB}" (cặp ${wordA} - ${wordB})`,
+            tip: customGuide || `Đọc rõ "${wordB}", giữ khẩu hình ổn định để không lẫn sang "${wordA}".`,
+          },
+        },
+      };
+
+      state.pairs.push(newPair);
+      saveCustomContentToStorage();
+
+      dom.newWordA.value = '';
+      dom.newWordB.value = '';
+      dom.newPairGuide.value = '';
+      dom.customFeedbackMsg.className = 'text-xs font-medium text-emerald-700 min-h-[1rem]';
+      dom.customFeedbackMsg.textContent = `Đã lưu cặp từ "${wordA} - ${wordB}" vào Mức 1.`;
+
+      state.selectedPairId = newId;
+      initPairControls();
+      setActiveLevel(1);
+      setTargetWord(wordA);
+    }
+
+    /**
+     * Xóa cặp từ tự tạo đang chọn.
+     */
+    function deleteCurrentCustomPair() {
+      const pair = state.pairs.find((p) => p.id === state.selectedPairId);
+      if (!pair || !pair.isCustom) return;
+      state.pairs = state.pairs.filter((p) => p.id !== pair.id);
+      saveCustomContentToStorage();
+      state.selectedPairId = state.pairs[0].id;
+      initPairControls();
+      setTargetWord(state.pairs[0].words[1] || state.pairs[0].words[0]);
+    }
+
+    /**
+     * Xử lý thêm cụm từ / câu ngắn tự tạo (Mức 2).
+     */
+    function handleAddCustomPhrase(e) {
+      e.preventDefault();
+      const text = (dom.newPhraseText.value || '').trim();
+      const note = (dom.newPhraseNote.value || '').trim();
+
+      if (!text) {
+        dom.customFeedbackMsg.className = 'text-xs font-medium text-rose-600 min-h-[1rem]';
+        dom.customFeedbackMsg.textContent = 'Vui lòng nhập cụm từ hoặc câu ngắn.';
+        return;
+      }
+
+      const newId = `custom-phrase-${Date.now()}`;
+      state.phrases.unshift({
+        id: newId,
+        text,
+        note: note || 'Câu tự tạo · Đọc rõ từng tiếng chứa vần cuối dễ ngọng',
+        isCustom: true,
+      });
+      saveCustomContentToStorage();
+
+      dom.newPhraseText.value = '';
+      dom.newPhraseNote.value = '';
+      dom.customFeedbackMsg.className = 'text-xs font-medium text-emerald-700 min-h-[1rem]';
+      dom.customFeedbackMsg.textContent = 'Đã lưu câu luyện tập mới vào Mức 2.';
+
+      state.selectedPhraseId = newId;
+      setActiveLevel(2);
+    }
+
+    /**
+     * Xóa cụm từ tự tạo.
+     */
+    function deleteCustomPhrase(phraseId) {
+      state.phrases = state.phrases.filter((p) => p.id !== phraseId);
+      saveCustomContentToStorage();
+      if (state.selectedPhraseId === phraseId) {
+        state.selectedPhraseId = state.phrases[0]?.id || '';
+      }
+      renderPhraseList();
+      selectPhrase(state.selectedPhraseId);
+    }
+
+    /**
+     * Xử lý thêm đoạn văn tự tạo (Mức 3).
+     */
+    function handleAddCustomParagraph(e) {
+      e.preventDefault();
+      const title = (dom.newParagraphTitle.value || '').trim() || 'Đoạn văn tự tạo';
+      const content = (dom.newParagraphContent.value || '').trim();
+
+      if (!content) {
+        dom.customFeedbackMsg.className = 'text-xs font-medium text-rose-600 min-h-[1rem]';
+        dom.customFeedbackMsg.textContent = 'Vui lòng nhập nội dung đoạn văn.';
+        return;
+      }
+
+      const newId = `custom-para-${Date.now()}`;
+      state.paragraphs.unshift({
+        id: newId,
+        title,
+        text: content,
+        isCustom: true,
+      });
+      saveCustomContentToStorage();
+
+      dom.newParagraphTitle.value = '';
+      dom.newParagraphContent.value = '';
+      dom.customFeedbackMsg.className = 'text-xs font-medium text-emerald-700 min-h-[1rem]';
+      dom.customFeedbackMsg.textContent = `Đã lưu đoạn văn "${title}" vào Mức 3.`;
+
+      state.selectedParagraphId = newId;
+      setActiveLevel(3);
+    }
+
+    /**
+     * Xóa đoạn văn tự tạo.
+     */
+    function deleteCustomParagraph(paraId) {
+      state.paragraphs = state.paragraphs.filter((p) => p.id !== paraId);
+      saveCustomContentToStorage();
+      if (state.selectedParagraphId === paraId) {
+        state.selectedParagraphId = state.paragraphs[0]?.id || '';
+      }
+      renderParagraphList();
+      selectParagraph(state.selectedParagraphId);
+    }
+
+    /**
+     * Khôi phục toàn bộ dữ liệu mặc định và xóa dữ liệu tùy chỉnh đã lưu.
+     */
+    function resetAllToDefaults() {
+      try {
+        localStorage.removeItem(STORAGE_KEYS.CUSTOM_PAIRS);
+        localStorage.removeItem(STORAGE_KEYS.CUSTOM_PHRASES);
+        localStorage.removeItem(STORAGE_KEYS.CUSTOM_PARAGRAPHS);
+      } catch (e) {}
+
+      loadAllContentFromStorage();
+      state.selectedPairId = 'mach-mat';
+      state.targetWord = 'mạch';
+      state.selectedPhraseId = state.phrases[0]?.id || '';
+      state.selectedParagraphId = state.paragraphs[0]?.id || '';
+
+      initPairControls();
+      renderPhraseList();
+      renderParagraphList();
+      setActiveLevel(state.activeLevel);
+
+      dom.customFeedbackMsg.className = 'text-xs font-medium text-emerald-700 min-h-[1rem]';
+      dom.customFeedbackMsg.textContent = 'Đã khôi phục toàn bộ dữ liệu mặc định (bao gồm cặp mạch - mặt).';
+    }
+
+    /**
+     * Khởi tạo Web Speech API (SpeechRecognition / webkitSpeechRecognition).
+     */
+    function initSpeechRecognition() {
+      const SpeechRecognitionClass = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (!SpeechRecognitionClass) {
+        state.speechSupported = false;
+        showBanner(
+          'warning',
+          'Trình duyệt chưa hỗ trợ Web Speech API nhận diện giọng nói',
+          'Khuyên dùng <strong>Google Chrome</strong> hoặc <strong>Microsoft Edge</strong> trên máy tính hoặc Android (hỗ trợ tốt tiếng Việt <code>vi-VN</code>). Bạn vẫn có thể sử dụng ô <strong>"Thử nghiệm / Mô phỏng"</strong> bên dưới để kiểm tra đối chiếu từ, câu và chấm điểm đoạn văn.'
+        );
+        return;
+      }
+
+      state.speechSupported = true;
+      try {
+        const recognition = new SpeechRecognitionClass();
+        recognition.lang = 'vi-VN';
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 5;
+        // Cho phép đọc liền mạch hơn ở Mức 2 và Mức 3
+        recognition.continuous = false;
+
+        let accumulatedFinal = '';
+
+        recognition.onstart = () => {
+          accumulatedFinal = '';
+          state.interimTranscript = '';
+          setRecordingUI(true, 'Đang nghe giọng nói (vi-VN)...');
+          if (state.activeLevel === 3) {
+            renderParagraphScoringView();
+          } else {
+            renderComparisonBox();
+          }
+        };
+
+        recognition.onresult = (event) => {
+          let interimText = '';
+          let stepFinal = '';
+          const collectedAlts = [];
+
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const result = event.results[i];
+            for (let j = 0; j < result.length; j++) {
+              const alt = result[j];
+              const transcript = (alt.transcript || '').trim();
+              if (transcript) {
+                collectedAlts.push({
+                  transcript,
+                  confidence: typeof alt.confidence === 'number' ? alt.confidence : null,
+                });
+              }
+            }
+
+            const topTranscript = (result[0]?.transcript || '').trim();
+            if (result.isFinal) {
+              stepFinal += (stepFinal ? ' ' : '') + topTranscript;
+            } else {
+              interimText += (interimText ? ' ' : '') + topTranscript;
+            }
+          }
+
+          if (collectedAlts.length > 0) {
+            const seen = new Set();
+            state.alternatives = collectedAlts.filter((item) => {
+              const key = normalizeVietnamese(item.transcript);
+              if (!key || seen.has(key)) return false;
+              seen.add(key);
+              return true;
+            });
+          }
+
+          if (stepFinal) {
+            accumulatedFinal += (accumulatedFinal ? ' ' : '') + stepFinal;
+          }
+          state.interimTranscript = interimText;
+
+          if (state.activeLevel === 3) {
+            renderParagraphScoringView();
+          } else {
+            renderComparisonBox();
+          }
+
+          if (stepFinal && !recognition.continuous) {
+            processCompletedTranscript(accumulatedFinal);
+            accumulatedFinal = '';
+          }
+        };
+
+        recognition.onerror = (event) => {
+          setRecordingUI(false, 'Lỗi nhận diện');
+          const errCode = event?.error || 'unknown';
+          if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+            showBanner(
+              'error',
+              'Quyền truy cập microphone đang bị từ chối hoặc chặn',
+              'Vui lòng bấm vào biểu tượng ổ khóa/quyền trang web trên thanh địa chỉ, bật <strong>Microphone</strong> rồi tải lại trang. Bạn cũng có thể dùng ô <strong>"Thử nghiệm / Mô phỏng"</strong> bên dưới.'
+            );
+          } else if (errCode === 'no-speech') {
+            dom.comparisonFeedback.textContent = 'Không nghe thấy tiếng nói rõ ràng. Hãy thử bấm ghi âm lại và nói gần micro hơn.';
+          } else if (errCode === 'audio-capture') {
+            showBanner(
+              'error',
+              'Không tìm thấy thiết bị microphone',
+              'Vui lòng kiểm tra kết nối micro của thiết bị hoặc dùng ô <strong>"Thử nghiệm / Mô phỏng"</strong> bên dưới.'
+            );
+          } else {
+            dom.comparisonFeedback.textContent = `Nhận diện gặp sự cố (${errCode}). Vui lòng thử lại hoặc dùng ô mô phỏng.`;
+          }
+        };
+
+        recognition.onend = () => {
+          const leftover = (accumulatedFinal || state.interimTranscript || '').trim();
+          if (leftover && !state.finalTranscript) {
+            processCompletedTranscript(leftover);
+          }
+          accumulatedFinal = '';
+          state.interimTranscript = '';
+          setRecordingUI(false, 'Sẵn sàng');
+        };
+
+        state.recognition = recognition;
+      } catch (err) {
+        state.speechSupported = false;
+        showBanner(
+          'warning',
+          'Không thể khởi tạo bộ nhận diện giọng nói',
+          'Trình duyệt chặn hoặc không hỗ trợ SpeechRecognition. Bạn vẫn có thể sử dụng ô <strong>"Thử nghiệm / Mô phỏng"</strong> để luyện đối chiếu.'
+        );
+      }
+    }
+
+    /**
+     * Bắt đầu hoặc dừng ghi âm nhận diện giọng nói.
+     */
+    function toggleRecording() {
+      if (!state.speechSupported || !state.recognition) {
+        showBanner(
+          'warning',
+          'Chưa thể ghi âm trực tiếp trên trình duyệt hiện tại',
+          'Hãy mở bằng <strong>Chrome/Edge</strong> hoặc nhập nội dung giả lập vào ô <strong>"Thử nghiệm / Mô phỏng"</strong> để kiểm tra đối chiếu và chấm điểm.'
+        );
+        dom.simulatedInput.focus();
+        return;
+      }
+
+      if (state.isRecording) {
+        try {
+          state.recognition.stop();
+        } catch (e) {
+          setRecordingUI(false, 'Sẵn sàng');
+        }
+      } else {
+        state.finalTranscript = '';
+        state.interimTranscript = '';
+        state.alternatives = [];
+        state.paragraphResult = null;
+        // Bật chế độ continuous khi đọc câu dài / đoạn văn (Mức 2 & 3) để người dùng không bị ngắt giữa chừng
+        state.recognition.continuous = state.activeLevel >= 2;
+
+        if (state.activeLevel === 3) {
+          renderParagraphScoringView();
+        } else {
+          renderComparisonBox();
+        }
+
+        try {
+          state.recognition.start();
+        } catch (err) {
+          setRecordingUI(false, 'Sẵn sàng');
+          dom.comparisonFeedback.textContent = 'Không thể bắt đầu ghi âm ngay lúc này, vui lòng thử lại sau 1 giây.';
+        }
+      }
+    }
+
+    /**
+     * Xử lý đối chiếu / chấm điểm từ ô nhập tay mô phỏng.
+     */
+    function handleSimulatedCheck() {
+      const raw = (dom.simulatedInput.value || '').trim();
+      if (!raw) {
+        dom.simulatedInput.focus();
+        return;
+      }
+
+      state.alternatives = [{ transcript: raw, confidence: null }];
+      processCompletedTranscript(raw);
+    }
+
+    /**
+     * Gắn toàn bộ sự kiện tương tác cho người dùng.
+     */
+    function bindEvents() {
+      // Chuyển tab 3 mức độ
+      dom.levelTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          if (state.isRecording && state.recognition) {
+            try {
+              state.recognition.stop();
+            } catch (e) {}
+          }
+          setActiveLevel(Number(tab.dataset.level));
+        });
+      });
+
+      // Mức 1: Chọn cặp âm & xóa cặp tự tạo
+      dom.pairSelect.addEventListener('change', (e) => {
+        state.selectedPairId = e.target.value;
+        const pair = state.pairs.find((p) => p.id === state.selectedPairId);
+        renderQuickTargetButtons();
+        if (pair && pair.words.length > 0) {
+          setTargetWord(pair.words[1] || pair.words[0]);
+        }
+      });
+
+      dom.deleteCurrentPairBtn.addEventListener('click', deleteCurrentCustomPair);
+
+      dom.applyCustomTargetBtn.addEventListener('click', () => {
+        const val = dom.customTargetInput.value.trim();
+        if (!val) {
+          dom.customTargetInput.focus();
+          return;
+        }
+        setTargetWord(val);
+      });
+
+      dom.customTargetInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          dom.applyCustomTargetBtn.click();
+        }
+      });
+
+      // Ngăn kéo tự thêm nội dung
+      dom.toggleCustomDrawerBtn.addEventListener('click', () => {
+        const isHidden = dom.customCreatorPanel.classList.toggle('hidden');
+        dom.toggleCustomDrawerBtn.textContent = isHidden ? '+ Thêm mới' : 'Thu gọn';
+      });
+
+      dom.customTypeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const type = btn.dataset.customType;
+          dom.customTypeBtns.forEach((b) => {
+            if (b.dataset.customType === type) {
+              b.className = 'custom-type-btn rounded-lg bg-white text-indigo-700 shadow-2xs py-1.5 px-2 transition cursor-pointer';
+            } else {
+              b.className = 'custom-type-btn rounded-lg text-slate-600 hover:text-slate-900 py-1.5 px-2 transition cursor-pointer';
+            }
+          });
+          dom.addPairForm.classList.toggle('hidden', type !== 'pair');
+          dom.addPhraseForm.classList.toggle('hidden', type !== 'phrase');
+          dom.addParagraphForm.classList.toggle('hidden', type !== 'paragraph');
+          dom.customFeedbackMsg.textContent = '';
+        });
+      });
+
+      dom.addPairForm.addEventListener('submit', handleAddCustomPair);
+      dom.addPhraseForm.addEventListener('submit', handleAddCustomPhrase);
+      dom.addParagraphForm.addEventListener('submit', handleAddCustomParagraph);
+      dom.resetDefaultsBtn.addEventListener('click', resetAllToDefaults);
+
+      // Tốc độ phát âm mẫu TTS (0.75x / 1.0x)
+      dom.ttsRateBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.ttsRate = Number(btn.dataset.ttsRate) || 1;
+          dom.ttsRateBtns.forEach((b) => {
+            if (Number(b.dataset.ttsRate) === state.ttsRate) {
+              b.className = 'tts-rate-btn rounded-lg px-2 py-1 bg-indigo-600 text-white transition cursor-pointer';
+            } else {
+              b.className = 'tts-rate-btn rounded-lg px-2 py-1 text-slate-600 hover:text-indigo-700 transition cursor-pointer';
+            }
+          });
+        });
+      });
+
+      dom.speakSampleBtn.addEventListener('click', speakCurrentSample);
+      dom.toggleRecordBtn.addEventListener('click', toggleRecording);
+
+      dom.clearResultBtn.addEventListener('click', () => {
+        state.finalTranscript = '';
+        state.interimTranscript = '';
+        state.alternatives = [];
+        state.paragraphResult = null;
+        if (state.activeLevel === 3) {
+          renderParagraphScoringView();
+        } else {
+          renderComparisonBox();
+        }
+      });
+
+      dom.simulateCheckBtn.addEventListener('click', handleSimulatedCheck);
+      dom.simulatedInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleSimulatedCheck();
+        }
+      });
+
+      dom.clearHistoryBtn.addEventListener('click', () => {
+        state.history = [];
+        renderHistoryAndStats();
+      });
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = () => {};
+      }
+    }
+
+    /**
+     * Khởi chạy ứng dụng.
+     */
+    function bootstrap() {
+      loadAllContentFromStorage();
+      state.selectedPairId = 'mach-mat';
+      state.targetWord = 'mạch';
+      initPairControls();
+      renderPhraseList();
+      renderParagraphList();
+      setActiveLevel(1);
+      renderHistoryAndStats();
+      bindEvents();
+      initSpeechRecognition();
+    }
+
+    window.addEventListener('DOMContentLoaded', bootstrap);
+  </script>
+</body>
+</html>
